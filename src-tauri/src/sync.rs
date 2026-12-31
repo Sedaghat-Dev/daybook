@@ -1,0 +1,133 @@
+// Listens on the home network so the phone can sync, even while the window is closed.
+// Speaks exactly what shared/wire.js speaks.
+use crate::merge::{content, merge};
+use aes_gcm::{aead::Aead, Aes256Gcm, KeyInit, Nonce};
+use serde_json::{json, Value};
+use std::io::Read;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
+use std::time::{SystemTime, UNIX_EPOCH};
+use tiny_http::{Header, Method, Request, Response};
+
+fn cipher(code: &str) -> Aes256Gcm {
+    let clean: String = code.to_uppercase().chars().filter(char::is_ascii_alphanumeric).collect();
+    let mut key = [0u8; 32];
+    pbkdf2::pbkdf2_hmac::<sha2::Sha256>(clean.as_bytes(), b"tessera-sync", 100_000, &mut key);
+    Aes256Gcm::new(&key.into())
+}
+
+fn seal(value: &Value, code: &str) -> Option<Vec<u8>> {
+    let iv: [u8; 12] = rand::random();
+    let body = cipher(code).encrypt(Nonce::from_slice(&iv), value.to_string().as_bytes()).ok()?;
+    Some([iv.as_slice(), &body].concat())
+}
+
+// Nothing if the code is wrong.
+fn unseal(bytes: &[u8], code: &str) -> Option<Value> {
+    if bytes.len() < 12 {
+        return None;
+    }
+    let plain = cipher(code).decrypt(Nonce::from_slice(&bytes[..12]), &bytes[12..]).ok()?;
+    serde_json::from_slice(&plain).ok()
+}
+
+pub fn addresses() -> Vec<String> {
+    if_addrs::get_if_addrs()
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|n| match n.ip() {
+            std::net::IpAddr::V4(ip) if ip.is_private() => Some(ip.to_string()),
+            _ => None,
+        })
+        .collect()
+}
+
+fn now() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
+pub struct Server {
+    server: Arc<tiny_http::Server>,
+    wanted_until: Arc<AtomicU64>,
+}
+
+impl Server {
+    // `exchange` merges the phone's writing into the journal file and returns the result.
+    pub fn start(
+        host: &str,
+        port: u16,
+        code: String,
+        exchange: impl Fn(Value) -> Option<Value> + Send + 'static,
+    ) -> Option<Server> {
+        let server = Arc::new(tiny_http::Server::http((host, port)).ok()?);
+        let wanted_until = Arc::new(AtomicU64::new(0));
+        let (listening, wanted) = (server.clone(), wanted_until.clone());
+        std::thread::spawn(move || {
+            for request in listening.incoming_requests() {
+                answer(request, &code, &wanted, &exchange);
+            }
+        });
+        Some(Server { server, wanted_until })
+    }
+
+    pub fn want(&self) {
+        self.wanted_until.store(now() + 30_000, Ordering::Relaxed);
+    }
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        self.server.unblock();
+    }
+}
+
+fn reply(request: Request, status: u16, body: Vec<u8>, kind: Option<&str>) {
+    let mut response = Response::from_data(body).with_status_code(status);
+    let mut headers = vec![
+        ("Access-Control-Allow-Origin", "*"),
+        ("Access-Control-Allow-Headers", "content-type"),
+        ("Access-Control-Allow-Private-Network", "true"),
+    ];
+    if let Some(kind) = kind {
+        headers.push(("Content-Type", kind));
+    }
+    for (name, value) in headers {
+        if let Ok(header) = Header::from_bytes(name, value) {
+            response.add_header(header);
+        }
+    }
+    let _ = request.respond(response);
+}
+
+fn answer(mut request: Request, code: &str, wanted: &AtomicU64, exchange: &impl Fn(Value) -> Option<Value>) {
+    let url = request.url().to_string();
+    match (request.method().clone(), url.as_str()) {
+        (Method::Options, _) => reply(request, 204, Vec::new(), None),
+        (Method::Get, "/hello") => {
+            let body = json!({ "app": "tessera", "wants": now() < wanted.load(Ordering::Relaxed) });
+            reply(request, 200, body.to_string().into_bytes(), Some("application/json"))
+        }
+        (Method::Post, "/sync") => {
+            let mut body = Vec::new();
+            if request.as_reader().take(20_000_001).read_to_end(&mut body).is_err() || body.len() > 20_000_000 {
+                return reply(request, 413, Vec::new(), None);
+            }
+            let Some(theirs) = unseal(&body, code) else {
+                return reply(request, 403, Vec::new(), None);
+            };
+            match exchange(theirs).and_then(|mine| seal(&mine, code)) {
+                Some(sealed) => {
+                    wanted.store(0, Ordering::Relaxed);
+                    reply(request, 200, sealed, None)
+                }
+                None => reply(request, 500, Vec::new(), None),
+            }
+        }
+        _ => reply(request, 404, Vec::new(), None),
+    }
+}
+
+pub fn exchange_with(mine: &mut Value, mut theirs: Value) -> Value {
+    merge(mine, &mut theirs);
+    content(mine)
+}

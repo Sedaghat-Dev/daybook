@@ -1,0 +1,25 @@
+# Builds the small Windows app on GitHub's machines, so no build tools are needed at home.
+name: windows
+on:
+  push:
+    branches: [tauri, main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npx --yes @tauri-apps/cli@2 build --no-bundle
+        env:
+          # one self-contained file, with no runtime to install first
+          RUSTFLAGS: -C target-feature=+crt-static
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Daybook-Windows
+          path: src-tauri/target/release/Daybook.exe
+          if-no-files-found: error

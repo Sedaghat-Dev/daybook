@@ -1,0 +1,10 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Daybook",
+  "mainBinaryName": "Daybook",
+  "version": "1.11.0",
+  "identifier": "app.tessera.journal",
+  "build": { "frontendDist": "../dist" },
+  "app": { "withGlobalTauri": true, "windows": [], "security": { "csp": null } },
+  "bundle": { "active": false, "icon": ["../build/icon.ico"] }
+}
