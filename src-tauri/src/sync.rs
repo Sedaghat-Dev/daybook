@@ -47,7 +47,8 @@ fn now() -> u64 {
 }
 
 pub struct Server {
-    server: Arc<tiny_http::Server>,
+    server: Option<Arc<tiny_http::Server>>,
+    port: u16,
     wanted_until: Arc<AtomicU64>,
     listener: Option<std::thread::JoinHandle<()>>,
 }
@@ -77,7 +78,7 @@ impl Server {
                 std::thread::spawn(move || answer(request, &code, &wanted, exchange.as_ref()));
             }
         });
-        Some(Server { server, wanted_until, listener: Some(listener) })
+        Some(Server { server: Some(server), port, wanted_until, listener: Some(listener) })
     }
 
     pub fn want(&self) {
@@ -87,10 +88,21 @@ impl Server {
 
 impl Drop for Server {
     fn drop(&mut self) {
-        self.server.unblock();
-        // wait for the port to be let go, so turning sync straight back on works
+        if let Some(server) = &self.server {
+            server.unblock();
+        }
         if let Some(listener) = self.listener.take() {
             let _ = listener.join();
+        }
+        self.server = None;
+        // the library only lets go of the port once something connects to it, so knock until
+        // nothing answers: off then really is off, and turning it straight back on works
+        let local = std::net::SocketAddr::from(([127, 0, 0, 1], self.port));
+        for _ in 0..20 {
+            if std::net::TcpStream::connect_timeout(&local, std::time::Duration::from_millis(100)).is_err() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
         }
     }
 }

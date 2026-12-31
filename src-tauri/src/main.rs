@@ -127,7 +127,7 @@ fn open_window(app: &AppHandle) {
     );
     let mut builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("daybook")
-        .inner_size(1100.0, 760.0)
+        .inner_size(1102.0, 762.0)
         .min_inner_size(760.0, 560.0)
         .center()
         .decorations(false) // Windows 11 still rounds the corners and allows resizing and snapping
