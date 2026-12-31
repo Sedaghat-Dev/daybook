@@ -104,6 +104,8 @@ const FA = {
   'add a dream or note': 'افزودن خواب دیشب یا یادداشت', 'a dream, or anything about the night': 'خوابی که دیدی، یا هر چیزی از آن شب',
   'clear search': 'پاک کردن جست‌وجو',
 
+  'notifications are turned off in windows settings, so this can’t show': 'اعلان‌ها در تنظیمات ویندوز خاموش است، برای همین نمایش داده نمی‌شود',
+
   // search
   'search your writing': 'جست‌وجو در نوشته‌ها', 'nothing found': 'چیزی پیدا نشد',
 

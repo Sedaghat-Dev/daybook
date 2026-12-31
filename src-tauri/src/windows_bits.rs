@@ -10,7 +10,7 @@ use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::core::PCWSTR;
 use windows::Data::Xml::Dom::XmlDocument;
 use windows::Win32::Media::Audio::{PlaySoundW, SND_MEMORY, SND_NODEFAULT, SND_SYNC};
-use windows::UI::Notifications::{NotificationSetting, ToastNotification, ToastNotificationManager};
+use windows::UI::Notifications::{NotificationSetting, ToastNotification, ToastNotificationManager, ToastNotifier};
 use windows::Win32::UI::Shell::PropertiesSystem::{IPropertyStore, SHGetPropertyStoreForWindow};
 use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, IPersistFile, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED};
 use windows::Win32::UI::Shell::{DefSubclassProc, IShellLinkW, SetCurrentProcessExplicitAppUserModelID, SetWindowSubclass, ShellLink};
@@ -125,17 +125,24 @@ pub fn start_with_windows(command: Option<String>) {
     }
 }
 
+fn notifier() -> windows::core::Result<ToastNotifier> {
+    ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(APP_ID))
+}
+
+// whether Windows lets the app's notes through; an app it has not heard from yet has nothing to say
+pub fn toasts_on() -> bool {
+    notifier().and_then(|n| n.Setting()).map_or(true, |setting| setting == NotificationSetting::Enabled)
+}
+
 // false when Windows won't show it
 pub fn toast(xml: &str) -> bool {
     let shown = || -> windows::core::Result<bool> {
         let document = XmlDocument::new()?;
         document.LoadXml(&HSTRING::from(xml))?;
-        let notifier = ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(APP_ID))?;
-        // an app Windows has not heard from yet has no setting to read
-        if notifier.Setting().is_ok_and(|setting| setting != NotificationSetting::Enabled) {
+        if !toasts_on() {
             return Ok(false);
         }
-        notifier.Show(&ToastNotification::CreateToastNotification(&document)?)?;
+        notifier()?.Show(&ToastNotification::CreateToastNotification(&document)?)?;
         Ok(true)
     };
     shown().unwrap_or(false)

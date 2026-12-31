@@ -21,6 +21,7 @@
     window: (action) => invoke('window_action', { action }),
     ready: () => invoke('ready'),
     reminder: (reminder) => invoke('reminder', { reminder }),
+    reminderAllowed: () => invoke('reminder_allowed'),
     syncEnabled: (on) => invoke('sync_enabled', { on }),
     syncInfo: () => invoke('sync_info'),
     syncRequest: () => invoke('sync_request'),

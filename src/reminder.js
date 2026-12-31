@@ -32,8 +32,8 @@ function card(line, color) {
   do { g.font = `${size}px ${family}, serif`; size -= 2; } while (g.measureText(line).width > 900);
   g.fillText(line, 512, 288);
 
-  // the year's colors, as a quiet thread along the bottom
-  for (let i = 0; i <= 10; i++) box(512 - 11 * 22 + i * 44 + 4, 400, 36, 10, color(`--c${i}`));
+  // the year's five colors, as a quiet thread along the bottom
+  [1, 3, 5, 7, 9].forEach((c, i) => box(512 - 5 * 22 + i * 44 + 4, 400, 36, 10, color(`--c${c}`)));
   return canvas.toDataURL('image/png').split(',')[1];
 }
 

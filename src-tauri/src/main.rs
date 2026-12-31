@@ -348,6 +348,11 @@ fn reminder(app: AppHandle, reminder: Value) {
 }
 
 #[tauri::command]
+fn reminder_allowed() -> bool {
+    windows_bits::toasts_on()
+}
+
+#[tauri::command]
 fn sync_enabled(app: AppHandle, on: bool) {
     change_settings(&app, "enabled", on);
 }
@@ -432,7 +437,7 @@ fn main() {
                 .unwrap()
         })
         .invoke_handler(tauri::generate_handler![
-            save, theme, window_action, ready, sync_enabled, sync_background, sync_info, sync_request, reminder
+            save, theme, window_action, ready, sync_enabled, sync_background, sync_info, sync_request, reminder, reminder_allowed
         ])
         .setup(|app| {
             let app = app.handle();

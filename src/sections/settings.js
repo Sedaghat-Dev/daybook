@@ -75,7 +75,8 @@ export function settings(view, rerender, base, own) {
   };
 
   const reminder = () => {
-    const denied = h('p', { className: 'muted', hidden: true }, t('allow notifications for daybook in your phone’s settings'));
+    const denied = h('p', { className: 'muted', hidden: true }, t(phone ? 'allow notifications for daybook in your phone’s settings' : 'notifications are turned off in windows settings, so this can’t show'));
+    if (!phone && data.reminder) window.shell.reminderAllowed?.().then((allowed) => { denied.hidden = allowed; });
     return block(t('evening reminder'),
       segmented([[false, t('off')], [true, t('on')]], data.reminder, async (on) => {
         // Android asks first; Windows has its own switch in its settings
