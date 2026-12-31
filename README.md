@@ -8,7 +8,7 @@ A year in colors, a journal, sleep, a shelf, good moments and your own custom se
 
 Get both from the [latest release](https://github.com/Sedaghat-Dev/daybook/releases/latest).
 
-**Windows:** download `Daybook-Windows.zip`, extract it, and run `Daybook.exe`. The app isn't signed, so Windows may say it protected your PC: choose **More info**, then **Run anyway**.
+**Windows** (10 or 11, about 2 MB): download `Daybook-Windows.zip`, extract it, and run `Daybook.exe`. The app isn't signed, so Windows may say it protected your PC: choose **More info**, then **Run anyway**. Coming from an older version, replace the old folder with the new file; your entries stay.
 
 **Android:** download `Daybook.apk` on your phone and open it. Android will ask you to allow installs from your browser.
 
@@ -16,7 +16,8 @@ Get both from the [latest release](https://github.com/Sedaghat-Dev/daybook/relea
 
 ```
 npm install
-npm run pack                      # Windows app, in release/
-npm run build && npx cap sync android
+npm run build
+npx @tauri-apps/cli@2 build --no-bundle   # Windows app; needs Rust and the MSVC build tools (GitHub also builds it on every push)
+npx cap sync android
 cd android && ./gradlew assembleDebug
 ```
