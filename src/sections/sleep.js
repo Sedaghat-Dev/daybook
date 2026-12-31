@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import { data, setDay } from '../store.js';
 import { ALL, label, nearestDay, todayKey } from '../dates.js';
 import { h, popup, panel, scaleColors, yearGrid } from '../ui.js';
@@ -7,7 +8,7 @@ import { timeFields } from '../timePicker.js';
 // night owl sits one step past restless: the same red, sunk toward midnight
 const COLORS = ['color-mix(in srgb, var(--c0) 52%, #2b2142)', ...scaleColors('5')];
 
-const describe = (night) => `${night.none ? 'no sleep' : hours(night.bed, night.wake)} · ${LEVELS[grade(night)]}`;
+const describe = (night) => `${night.none ? t('no sleep') : hours(night.bed, night.wake)} · ${t(LEVELS[grade(night)])}`;
 
 function openNight(k, from, done) {
   const result = h('p', { className: 'sum', ariaLive: 'polite' });
@@ -26,7 +27,7 @@ function openNight(k, from, done) {
   const times = h('div');
   const fields = () => times.replaceChildren(timeFields([time('to bed', 'bed', '22:00'), time('woke up', 'wake', '06:00')]));
   const owl = h('button', {
-    type: 'button', className: 'chip owl', textContent: 'no sleep',
+    type: 'button', className: 'chip owl', textContent: t('no sleep'),
     onclick: () => {
       const none = data.sleep[k]?.none ? undefined : true;
       setDay(data.sleep, k, { none, bed: undefined, wake: undefined, q: undefined });
@@ -44,12 +45,12 @@ function tonight(rerender) {
   const rec = data.sleep[k];
   return panel({
     line: grade(rec) !== null ? describe(rec)
-      : before ? 'your first night is january 1' : 'not logged yet',
-    action: before ? 'log january 1' : rec ? 'edit today' : 'log today',
+      : t(before ? 'your first night is january 1' : 'not logged yet'),
+    action: t(before ? 'log january 1' : rec ? 'edit today' : 'log today'),
     onclick: (el) => openNight(k, el, rerender),
-    note: 'best is in bed by 10 pm and up at 6 am',
+    note: t('best is in bed by 10 pm and up at 6 am'),
     colors: COLORS,
-    ends: ['night owl', 'great'],
+    ends: [t('night owl'), t('great')],
   });
 }
 
@@ -64,7 +65,7 @@ export function sleep(view, rerender) {
     title: (k) => {
       const r = data.sleep[k];
       const level = grade(r);
-      return level === null ? [] : [r.none ? 'no sleep' : hours(r.bed, r.wake), LEVELS[level]];
+      return level === null ? [] : [r.none ? t('no sleep') : hours(r.bed, r.wake), t(LEVELS[level])];
     },
     onDay: (k, el) => openNight(k, el, rerender),
   })));

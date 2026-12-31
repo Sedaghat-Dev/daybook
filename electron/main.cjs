@@ -40,6 +40,14 @@ const known = (theme) => (THEMES.includes(theme) ? theme : 'linen');
 const icon = (theme) => path.join(__dirname, '..', 'build', `icon-${known(theme)}.ico`);
 const savedTheme = () => known(readJson()?.theme);
 
+const trayMenu = () => {
+  const farsi = readJson()?.lang === 'fa';
+  return Menu.buildFromTemplate([
+    { label: farsi ? 'باز کردن Daybook' : 'open daybook', click: openWindow },
+    { label: farsi ? 'خروج' : 'quit', click: () => app.quit() },
+  ]);
+};
+
 let win = null;
 let tray = null;
 let sync = null;
@@ -97,10 +105,7 @@ function applyBackground() {
   if (resident && !tray) {
     tray = new Tray(icon(savedTheme()));
     tray.setToolTip('daybook');
-    tray.setContextMenu(Menu.buildFromTemplate([
-      { label: 'open daybook', click: openWindow },
-      { label: 'quit', click: () => app.quit() },
-    ]));
+    tray.setContextMenu(trayMenu());
     tray.on('click', openWindow);
   } else if (!resident && tray) {
     tray.destroy();
@@ -118,6 +123,7 @@ ipcMain.on('theme', (e, theme) => {
   target.setIcon(icon(theme));
   target.setBackgroundColor(BACKGROUNDS[known(theme)]);
   tray?.setImage(icon(theme));
+  tray?.setContextMenu(trayMenu());
   applyShortcut(known(theme));
 });
 

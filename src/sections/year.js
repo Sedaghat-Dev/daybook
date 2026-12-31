@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import { data, setDay } from '../store.js';
 import { ALL, label, nearestDay, todayKey } from '../dates.js';
 import { h, popup, panel, swatches, scaleColors, yearGrid } from '../ui.js';
@@ -10,11 +11,11 @@ export const dayColor = (k) => {
 export function openDay(k, from, done) {
   const rec = data.year[k] ?? {};
   popup(label(k), h('div', { className: 'stack' },
-    h('span', { className: 'muted' }, 'how was it?'),
+    h('span', { className: 'muted' }, t('how was it?')),
     swatches(scaleColors('11'), rec.v, (v) => setDay(data.year, k, { v })),
     h('textarea', {
-      rows: 3, maxLength: 200, value: rec.note ?? '', placeholder: 'a line about the day',
-      ariaLabel: 'small note', autofocus: true,
+      rows: 3, maxLength: 200, value: rec.note ?? '', placeholder: t('a line about the day'),
+      ariaLabel: t('small note'), autofocus: true,
       oninput: (e) => setDay(data.year, k, { note: e.target.value }),
     })), { from, onClose: done });
 }
@@ -26,14 +27,14 @@ function welcome(rerender) {
   const before = today < ALL[0];
   const rec = data.year[k];
   return panel({
-    line: before ? '2027 is almost here'
-      : today > ALL.at(-1) ? 'that was your year'
-        : `day ${ALL.indexOf(k) + 1} of ${ALL.length}`,
-    action: before ? 'open january 1' : rec ? 'edit today' : 'fill in today',
+    line: before ? t('2027 is almost here')
+      : today > ALL.at(-1) ? t('that was your year')
+        : t('day {n} of {total}', { n: ALL.indexOf(k) + 1, total: ALL.length }),
+    action: t(before ? 'open january 1' : rec ? 'edit today' : 'fill in today'),
     onclick: (el) => openDay(k, el, rerender),
     note: rec?.note,
     colors: scaleColors('11'),
-    ends: ['rough', 'great'],
+    ends: [t('rough'), t('great')],
   });
 }
 

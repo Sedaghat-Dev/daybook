@@ -1,4 +1,5 @@
 // Journal, good moments and shelf: collections of small written things.
+import { t } from '../i18n.js';
 import { data, save, uid } from '../store.js';
 import { nearestDay, short, ALL } from '../dates.js';
 import { h, popup, remover, segmented, field } from '../ui.js';
@@ -10,8 +11,8 @@ function drop(list, id, rerender) {
 }
 
 const blank = (text, add) => h('div', { className: 'empty' },
-  h('p', {}, text),
-  h('button', { className: 'chip', textContent: 'add the first one', onclick: (e) => add(e.currentTarget) }));
+  h('p', {}, t(text)),
+  h('button', { className: 'chip', textContent: t('add the first one'), onclick: (e) => add(e.currentTarget) }));
 
 // Items are stored only once they hold some text.
 function keep(list, item, filled) {
@@ -22,7 +23,7 @@ function keep(list, item, filled) {
 }
 
 const dateInput = (item, onChange) => h('input', {
-  type: 'date', value: item.date, min: ALL[0], max: ALL.at(-1), ariaLabel: 'date',
+  type: 'date', value: item.date, min: ALL[0], max: ALL.at(-1), ariaLabel: t('date'),
   onchange: (e) => { if (e.target.value) { item.date = e.target.value; onChange(); } },
 });
 
@@ -30,10 +31,10 @@ function dated(list, { placeholder, rows, empty, className }) {
   return (view, rerender) => {
     const edit = (item, from) => {
       const put = () => keep(list, item, item.text.trim());
-      popup(list === 'journal' ? 'journal' : 'a good moment', h('div', { className: 'stack' },
+      popup(t(list === 'journal' ? 'journal' : 'a good moment'), h('div', { className: 'stack' },
         dateInput(item, put),
         h('textarea', {
-          rows, value: item.text, placeholder, ariaLabel: 'text', autofocus: true,
+          rows, value: item.text, placeholder: t(placeholder), ariaLabel: t('text'), autofocus: true,
           oninput: (e) => { item.text = e.target.value; put(); },
         })), { from, onClose: rerender });
     };
@@ -57,16 +58,16 @@ const KINDS = [['book', 'book'], ['film', 'film'], ['game', 'game']];
 export function shelf(view, rerender) {
   const edit = (item, from) => {
     const put = () => keep('shelf', item, item.title.trim());
-    popup('on the shelf', h('div', { className: 'stack' },
-      segmented(KINDS, item.kind, (kind) => { item.kind = kind; put(); }),
-      field('title', h('input', { value: item.title, autofocus: true, oninput: (e) => { item.title = e.target.value; put(); } })),
-      field('verdict', h('textarea', { rows: 3, value: item.verdict, oninput: (e) => { item.verdict = e.target.value; put(); } }))),
+    popup(t('on the shelf'), h('div', { className: 'stack' },
+      segmented(KINDS.map(([kind, name]) => [kind, t(name)]), item.kind, (kind) => { item.kind = kind; put(); }),
+      field(t('title'), h('input', { value: item.title, autofocus: true, oninput: (e) => { item.title = e.target.value; put(); } })),
+      field(t('verdict'), h('textarea', { rows: 3, value: item.verdict, oninput: (e) => { item.verdict = e.target.value; put(); } }))),
       { from, onClose: rerender });
   };
   view.append(data.shelf.length
     ? h('div', { className: 'shelves' }, KINDS.map(([kind]) => {
       const items = data.shelf.filter((x) => x.kind === kind);
-      return items.length ? h('section', {}, h('h3', {}, `${kind}s`),
+      return items.length ? h('section', {}, h('h3', {}, t(`${kind}s`)),
         h('div', { className: 'wall' }, items.map((item) => h('article', { className: 'card' },
           h('button', { className: 'open', onclick: (e) => edit(item, e.currentTarget) },
             h('strong', {}, item.title), h('p', {}, item.verdict)),

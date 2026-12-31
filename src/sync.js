@@ -1,5 +1,6 @@
 // The phone always makes the connection; the PC waits for it. Pressing sync on the PC
 // asks an open phone app to connect, which it notices within a few seconds.
+import { t } from './i18n.js';
 import { content } from '../shared/merge.js';
 import { seal, unseal } from '../shared/wire.js';
 import { data, absorb } from './store.js';
@@ -46,21 +47,21 @@ async function connect() {
   if (!saved) return pair();
   if (busy) return;
   busy = true;
-  say('syncing…');
+  say(t('syncing…'));
   try {
     const address = await findPC(saved.address);
-    if (!address) return say('can’t find your pc', 6000);
+    if (!address) return say(t('can’t find your pc'), 6000);
     const reply = await fetch(`http://${address}:${PORT}/sync`, {
       method: 'POST', body: await seal(content(data), saved.code), signal: AbortSignal.timeout(20000),
     });
-    if (reply.status === 403) return say('wrong code', 6000);
+    if (reply.status === 403) return say(t('wrong code'), 6000);
     if (!reply.ok) throw new Error(String(reply.status));
     absorb(await unseal(await reply.arrayBuffer(), saved.code));
     setPeer({ ...saved, address });
-    say('synced', 4000);
+    say(t('synced'), 4000);
     render();
   } catch {
-    say('sync failed', 6000);
+    say(t('sync failed'), 6000);
   } finally {
     busy = false;
   }
@@ -68,11 +69,11 @@ async function connect() {
 
 export function pair(done) {
   const saved = peer() ?? { address: '', code: '' };
-  const address = h('input', { value: saved.address, inputMode: 'decimal', placeholder: '192.168.1.20', autofocus: true });
-  const code = h('input', { value: saved.code, autocapitalize: 'characters', placeholder: 'ABCD-EFGH' });
-  popup('link your pc', h('div', { className: 'stack' },
-    h('p', { className: 'muted' }, 'both are in daybook’s settings on your pc'),
-    field('address', address), field('code', code)), {
+  const address = h('input', { value: saved.address, inputMode: 'decimal', dir: 'ltr', placeholder: '192.168.1.20', autofocus: true });
+  const code = h('input', { value: saved.code, autocapitalize: 'characters', dir: 'ltr', placeholder: 'ABCD-EFGH' });
+  popup(t('link your pc'), h('div', { className: 'stack' },
+    h('p', { className: 'muted' }, t('both are in daybook’s settings on your pc')),
+    field(t('address'), address), field(t('code'), code)), {
     onClose: () => {
       if (address.value.trim() && code.value.trim()) {
         setPeer({ address: address.value.trim(), code: code.value.trim() });
@@ -87,9 +88,9 @@ export function syncNow() {
   if (!data.second) return;
   if (!isPC) return connect();
   window.shell.syncRequest();
-  say('waiting for your phone…');
+  say(t('waiting for your phone…'));
   clearTimeout(waiting);
-  waiting = setTimeout(() => say('open daybook on your phone', 6000), 12000);
+  waiting = setTimeout(() => say(t('open daybook on your phone'), 6000), 12000);
 }
 
 export function watchSync({ onStatus, onData }) {
@@ -99,7 +100,7 @@ export function watchSync({ onStatus, onData }) {
     window.shell.onSynced((incoming) => {
       clearTimeout(waiting);
       absorb(incoming);
-      say('synced', 4000);
+      say(t('synced'), 4000);
       render();
     });
     return;

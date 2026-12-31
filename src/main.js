@@ -3,7 +3,10 @@ import '@fontsource/eb-garamond/500.css';
 import '@fontsource/dm-sans/400.css';
 import '@fontsource/dm-sans/500.css';
 import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/vazirmatn/400.css';
+import '@fontsource/vazirmatn/500.css';
 import './style.css';
+import { isFarsi, t } from './i18n.js';
 import logoSvg from './assets/logo.svg?raw';
 import { watchSpelling } from './spell.js';
 
@@ -56,12 +59,19 @@ syncDot.onclick = syncNow;
 const dots = { lab: document.getElementById('labdot'), settings: document.getElementById('setdot') };
 for (const [id, button] of Object.entries(dots)) button.onclick = () => go(id);
 
+// the buttons written into the page itself, renamed when the language changes
+const labelled = ['#labdot', '#setdot', '#syncdot', '[data-do="minimize"]', '[data-do="maximize"]', '[data-do="close"]']
+  .map((s) => [document.querySelector(s), document.querySelector(s).ariaLabel]);
+
 let drawn = null;
 function render() {
   hideTip();
   const before = drawn && glance(main);
   const was = drawn;
   document.documentElement.dataset.theme = data.theme;
+  document.documentElement.lang = data.lang;
+  document.documentElement.dir = isFarsi() ? 'rtl' : 'ltr';
+  for (const [el, name] of labelled) el.ariaLabel = t(name);
   window.shell?.theme(data.theme);
   phone?.setTheme({ name: data.theme });
   window.shell?.syncEnabled(data.second);
@@ -69,10 +79,10 @@ function render() {
   if (!data.second) syncToast.textContent = '';
   document.documentElement.toggleAttribute('data-calm', data.calm);
 
-  const base = ordered(BASE);
+  const base = ordered(BASE).map(([id, name, draw]) => [id, t(name), draw]);
   const own = data.sections.map((s) => [s.id, s.name, customSection(s)]);
   const shown = [...base, ...own].filter(([id]) => !data.hidden[id]);
-  const tools = [['lab', 'lab', lab], ['settings', 'settings', (v, r) => settings(v, r, base, own)]];
+  const tools = [['lab', t('lab'), lab], ['settings', t('settings'), (v, r) => settings(v, r, base, own)]];
   const all = [...shown, ...tools];
   // a hidden or deleted section falls back to the first one on show
   const [id, name, draw] = all.find(([x]) => x === current) ?? all[0];
@@ -86,7 +96,7 @@ function render() {
     ...links(base),
     h('hr'),
     h('div', { className: 'own' }, links(own)),
-    ...(data.second ? [h('button', { className: 'nav sync', onclick: syncNow }, h('span', {}, 'sync'), syncLabel)] : []),
+    ...(data.second ? [h('button', { className: 'nav sync', onclick: syncNow }, h('span', {}, t('sync')), syncLabel)] : []),
     ...links(tools, 'tool'));
   // the phone's row of tabs stays where it was swiped to, with the open one in sight
   side.scrollLeft = swiped;
@@ -101,7 +111,7 @@ function render() {
   const actions = draw(view, render, go);
   const header = h('header', {}, h('h1', {}, name));
   const add = actions.add ? h('button', {
-    className: 'fab', textContent: actions.addLabel, ariaLabel: actions.addLabel === '+' ? 'add' : 'log today',
+    className: `fab${actions.addLabel === '+' ? ' plus' : ''}`, textContent: actions.addLabel, ariaLabel: t(actions.addLabel === '+' ? 'add' : 'log today'),
     onclick: (e) => actions.add(e.currentTarget),
   }) : null;
   view.classList.toggle('has-fab', !!add);
@@ -136,7 +146,7 @@ watchSync({
   onStatus: () => {
     syncLabel.textContent = status;
     syncToast.textContent = status;
-    syncDot.classList.toggle('busy', status === 'syncing…');
+    syncDot.classList.toggle('busy', status === t('syncing…'));
   },
   // don't redraw under someone who is typing in a pop-up; closing it redraws anyway
   onData: () => { if (!document.querySelector('dialog')) render(); },

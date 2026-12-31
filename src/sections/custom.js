@@ -1,4 +1,5 @@
 // The lab, and the sections made in it.
+import { num, t } from '../i18n.js';
 import { data, save, setDay, uid } from '../store.js';
 import { ALL, label, nearestDay, short, todayKey } from '../dates.js';
 import { h, popup, panel, swatches, segmented, scaleColors, field, remover, yearGrid, monthCalendar } from '../ui.js';
@@ -19,21 +20,21 @@ function openEntry(section, k, from, done) {
   const put = (patch) => setDay(table, k, patch);
   const on = (f) => section.fields.includes(f);
   popup(label(k), h('div', { className: 'stack' },
-    on('color') ? [h('span', { className: 'muted' }, 'how was it?'), swatches(scaleColors(section.scale), rec.v, (v) => put({ v }))] : null,
-    on('done') ? [h('span', { className: 'muted' }, 'did you do it?'),
-      segmented([[true, 'yes'], [false, 'no']], rec.done ? true : null, (done) => put({ done }))] : null,
-    on('num') ? field('how much?', h('input', { type: 'number', step: 'any', value: rec.num ?? '', oninput: (e) => put({ num: e.target.value }) })) : null,
-    on('note') ? h('textarea', { rows: 3, value: rec.note ?? '', placeholder: 'note', ariaLabel: 'note', oninput: (e) => put({ note: e.target.value }) }) : null,
+    on('color') ? [h('span', { className: 'muted' }, t('how was it?')), swatches(scaleColors(section.scale), rec.v, (v) => put({ v }))] : null,
+    on('done') ? [h('span', { className: 'muted' }, t('did you do it?')),
+      segmented([[true, t('yes')], [false, t('no')]], rec.done ? true : null, (done) => put({ done }))] : null,
+    on('num') ? field(t('how much?'), h('input', { type: 'number', step: 'any', value: rec.num ?? '', oninput: (e) => put({ num: e.target.value }) })) : null,
+    on('note') ? h('textarea', { rows: 3, value: rec.note ?? '', placeholder: t('note'), ariaLabel: t('note'), oninput: (e) => put({ note: e.target.value }) }) : null,
   ), { from, onClose: done });
 }
 
 // Lines for the hover card.
 const details = (section, rec) => [
-  has(rec.v) ? `rated ${rec.v + 1} of ${scaleColors(section.scale).length}` : '',
-  rec.done ? 'done' : '', has(rec.num) ? rec.num : '', rec.note ?? '',
+  has(rec.v) ? t('rated {n} of {total}', { n: rec.v + 1, total: scaleColors(section.scale).length }) : '',
+  rec.done ? t('done') : '', has(rec.num) ? num(rec.num) : '', rec.note ?? '',
 ].filter(has);
 
-const summary = (rec) => [rec.done ? 'done' : '', has(rec.num) ? rec.num : '', rec.note ?? ''].filter(has).join(' · ');
+const summary = (rec) => [rec.done ? t('done') : '', has(rec.num) ? num(rec.num) : '', rec.note ?? ''].filter(has).join(' · ');
 
 export const customSection = (section) => (view, rerender) => {
   const table = data.custom[section.id] ?? {};
@@ -52,11 +53,11 @@ export const customSection = (section) => (view, rerender) => {
     const k = nearestDay();
     const before = todayKey() < ALL[0];
     view.append(h('div', { className: 'yearpage' }, panel({
-      line: table[k] ? details(section, table[k]).join(' · ') || 'logged' : before ? 'starts january 1' : 'not logged yet',
-      action: before ? 'log january 1' : table[k] ? 'edit today' : 'log today',
+      line: table[k] ? details(section, table[k]).join(' · ') || t('logged') : t(before ? 'starts january 1' : 'not logged yet'),
+      action: t(before ? 'log january 1' : table[k] ? 'edit today' : 'log today'),
       onclick: (el) => openEntry(section, k, el, rerender),
-      ...section.fields.includes('color') ? { colors: scaleColors(section.scale), ends: ['rough', 'great'] }
-        : section.fields.includes('num') ? { colors: [0, .25, .5, .75, 1].map(shade), ends: ['less', 'more'] } : {},
+      ...section.fields.includes('color') ? { colors: scaleColors(section.scale), ends: [t('rough'), t('great')] }
+        : section.fields.includes('num') ? { colors: [0, .25, .5, .75, 1].map(shade), ends: [t('less'), t('more')] } : {},
     }), yearGrid(opts)));
     return {};
   }
@@ -68,9 +69,9 @@ export const customSection = (section) => (view, rerender) => {
         h('button', { className: 'open', onclick: (e) => openEntry(section, k, e.currentTarget, rerender) },
           h('small', {}, h('i', { className: 'dot', style: `background:${color(k)}` }), short(k)),
           h('p', {}, summary(table[k]))))))
-      : h('p', { className: 'empty' }, 'nothing logged yet. press “today” to start'));
+      : h('p', { className: 'empty' }, t('nothing logged yet. press “today” to start')));
   }
-  return { add: (el) => openEntry(section, nearestDay(), el, rerender), addLabel: 'today' };
+  return { add: (el) => openEntry(section, nearestDay(), el, rerender), addLabel: t('today') };
 };
 
 // A small made-up sample of what the new section will look like.
@@ -84,20 +85,20 @@ function preview(kind, name) {
     return roll(i) > 0.4 ? 'var(--c8)' : 'var(--empty)';
   };
   const answer = kind.field === 'color' ? h('div', { className: 'swatches' }, scale.map((c) => h('i', { style: `background:${c}` })))
-    : kind.field === 'done' ? h('div', { className: 'chips' }, h('span', { className: 'chip' }, 'yes'), h('span', { className: 'chip' }, 'no'))
-      : h('div', { className: 'fake' }, kind.field === 'num' ? '0' : 'a line about today…');
+    : kind.field === 'done' ? h('div', { className: 'chips' }, h('span', { className: 'chip' }, t('yes')), h('span', { className: 'chip' }, t('no')))
+      : h('div', { className: 'fake' }, kind.field === 'num' ? num(0) : t('a line about today…'));
   return [
-    h('span', { className: 'muted' }, 'preview'),
-    h('h2', {}, name || 'new section'),
+    h('span', { className: 'muted' }, t('preview')),
+    h('h2', {}, name || t('new section')),
     kind.field === 'note' ? null : h('div', { className: 'mini' }, Array.from({ length: 42 }, (_, i) => h('i', { style: `background:${color(i)}` }))),
-    h('div', { className: 'stack frame' }, h('span', {}, kind.ask), answer),
+    h('div', { className: 'stack frame' }, h('span', {}, t(kind.ask)), answer),
   ].filter(Boolean);
 }
 
 export function lab(view, rerender, go) {
   let kind = KINDS[0];
   let note = true;
-  const name = h('input', { maxLength: 24, placeholder: 'workouts, reading, water…' });
+  const name = h('input', { maxLength: 24, placeholder: t('workouts, reading, water…') });
   const error = h('p', { className: 'error', ariaLive: 'polite' });
   const shown = h('div', { className: 'preview-card' });
   const paint = () => shown.replaceChildren(...preview(kind, name.value.trim().toLowerCase()));
@@ -105,7 +106,7 @@ export function lab(view, rerender, go) {
 
   const noteToggle = h('label', { className: 'check' },
     h('input', { type: 'checkbox', checked: true, onchange: (e) => { note = e.target.checked; } }),
-    h('span', {}, 'and let me add a note'));
+    h('span', {}, t('and let me add a note')));
 
   const choices = h('div', { className: 'stack' }, KINDS.map((k) => h('button', {
     type: 'button', className: 'choice', ariaPressed: String(k === kind),
@@ -116,14 +117,14 @@ export function lab(view, rerender, go) {
       noteToggle.hidden = k.field === 'note';
       paint();
     },
-  }, h('strong', {}, k.ask), h('small', {}, k.hint))));
+  }, h('strong', {}, t(k.ask)), h('small', {}, t(k.hint)))));
 
   const form = h('form', {
     className: 'stack',
     onsubmit: (e) => {
       e.preventDefault();
       const title = name.value.trim().toLowerCase();
-      if (!title) { error.textContent = 'give it a name first'; name.focus(); return; }
+      if (!title) { error.textContent = t('give it a name first'); name.focus(); return; }
       const fields = kind.field === 'note' || !note ? [kind.field] : [kind.field, 'note'];
       const section = { id: uid(), name: title, fields, layout: kind.layout, scale: '5' };
       data.sections.push(section);
@@ -131,13 +132,13 @@ export function lab(view, rerender, go) {
       go(section.id);
     },
   },
-  field('what do you want to track?', name),
-  h('span', { className: 'muted' }, 'what will you answer each day?'),
+  field(t('what do you want to track?'), name),
+  h('span', { className: 'muted' }, t('what will you answer each day?')),
   choices, noteToggle, error,
-  h('button', { className: 'solid', textContent: 'create section' }));
+  h('button', { className: 'solid', textContent: t('create section') }));
 
   const made = data.sections.length ? h('div', { className: 'stack made' },
-    h('span', { className: 'muted' }, 'your sections'),
+    h('span', { className: 'muted' }, t('your sections')),
     data.sections.map((s) => h('div', { className: 'row' }, h('span', {}, s.name), remover(() => {
       data.sections = data.sections.filter((x) => x.id !== s.id);
       delete data.custom[s.id];

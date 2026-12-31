@@ -1,0 +1,112 @@
+// English is written in the code and doubles as the key; Farsi is looked up here.
+import { data } from './store.js';
+
+const FA = {
+  // sections
+  year: 'سال', journal: 'دفتر', sleep: 'خواب', shelf: 'قفسه', 'good moments': 'لحظه‌های خوب',
+  lab: 'کارگاه', settings: 'تنظیمات',
+
+  // buttons
+  done: 'تمام', close: 'بستن', delete: 'حذف', 'delete?': 'حذف؟', add: 'افزودن', today: 'امروز', 'log today': 'ثبت امروز',
+
+  // beside the grids
+  '2027 is almost here': '۲۰۲۷ نزدیک است',
+  'that was your year': 'این هم از سال تو',
+  'day {n} of {total}': 'روز {n} از {total}',
+  'open january 1': 'باز کردن ۱ ژانویه',
+  'edit today': 'ویرایش امروز',
+  'fill in today': 'ثبت امروز',
+  rough: 'سخت', great: 'عالی',
+  'how was it?': 'چطور بود؟',
+  'a line about the day': 'یک خط دربارهٔ امروز',
+  'small note': 'یادداشت کوتاه',
+  'nothing yet': 'هنوز چیزی نیست',
+  'previous month': 'ماه قبل', 'next month': 'ماه بعد',
+  'rating {n} of {total}': 'امتیاز {n} از {total}',
+  '{passed} of {total} days of 2027 have passed': '{passed} روز از {total} روز سال ۲۰۲۷ گذشته است',
+
+  // sleep
+  'night owl': 'شب‌زنده‌دار', restless: 'بی‌قرار', terrible: 'خیلی بد', fair: 'متوسط', good: 'خوب',
+  'no sleep': 'نخوابیدم',
+  'to bed': 'خوابیدم', 'woke up': 'بیدار شدم',
+  '{h}h {m}m': '{h} ساعت و {m} دقیقه', '{h}h': '{h} ساعت',
+  'your first night is january 1': 'اولین شب تو ۱ ژانویه است',
+  'not logged yet': 'هنوز ثبت نشده',
+  'log january 1': 'ثبت ۱ ژانویه',
+  'best is in bed by 10 pm and up at 6 am': 'بهترین حالت: خواب تا ۱۰ شب و بیداری ۶ صبح',
+  hour: 'ساعت', minute: 'دقیقه', 'am or pm': 'قبل یا بعد از ظهر', am: 'ق.ظ', pm: 'ب.ظ',
+
+  // writing and shelf
+  'add the first one': 'اولی را اضافه کن',
+  'write whatever you like': 'هر چه دوست داری بنویس',
+  'an empty page': 'یک صفحهٔ خالی',
+  'something good that happened': 'یک اتفاق خوب',
+  'nothing collected yet': 'هنوز چیزی جمع نشده',
+  'a good moment': 'یک لحظهٔ خوب',
+  date: 'تاریخ', text: 'متن',
+  'on the shelf': 'توی قفسه',
+  book: 'کتاب', film: 'فیلم', game: 'بازی', books: 'کتاب‌ها', films: 'فیلم‌ها', games: 'بازی‌ها',
+  title: 'عنوان', verdict: 'نظر من',
+  'nothing on the shelf yet': 'قفسه هنوز خالی است',
+
+  // lab and custom sections
+  'did i do it?': 'انجامش دادم؟', 'how much?': 'چقدر؟', 'just a note': 'فقط یادداشت',
+  'pick a color, rough to great': 'یک رنگ انتخاب کن، از سخت تا عالی',
+  'one tap, yes or no': 'با یک لمس، بله یا نه',
+  'a number, deeper color means more': 'یک عدد؛ رنگ پررنگ‌تر یعنی بیشتر',
+  'write a line or two': 'یکی دو خط بنویس',
+  'did you do it?': 'انجامش دادی؟', yes: 'بله', no: 'نه', note: 'یادداشت',
+  'rated {n} of {total}': 'امتیاز {n} از {total}',
+  logged: 'ثبت شد', 'starts january 1': 'از ۱ ژانویه شروع می‌شود',
+  less: 'کم', more: 'زیاد',
+  'nothing logged yet. press “today” to start': 'هنوز چیزی ثبت نشده. برای شروع «امروز» را بزن',
+  preview: 'پیش‌نمایش', 'new section': 'بخش جدید', 'a line about today…': 'یک خط دربارهٔ امروز…',
+  'workouts, reading, water…': 'ورزش، مطالعه، آب…',
+  'and let me add a note': 'و بشود یادداشت هم نوشت',
+  'give it a name first': 'اول یک اسم برایش بگذار',
+  'what do you want to track?': 'چه چیزی را می‌خواهی دنبال کنی؟',
+  'what will you answer each day?': 'هر روز به چه سؤالی جواب می‌دهی؟',
+  'create section': 'ساختن بخش', 'your sections': 'بخش‌های تو',
+
+  // settings
+  theme: 'پوسته', linen: 'کتان', matcha: 'ماچا', graphite: 'گرافیت',
+  animations: 'انیمیشن‌ها', full: 'کامل', calm: 'آرام',
+  'quiet and gentle, with soft fades': 'ملایم و بی‌صدا، با محو شدن نرم',
+  'springy, with things flowing into place': 'پرجنب‌وجوش، هر چیز روان سر جایش می‌نشیند',
+  'second device': 'دستگاه دوم', off: 'خاموش', on: 'روشن',
+  'turn on to sync with your phone': 'برای همگام‌سازی با گوشی روشنش کن',
+  'turn on to sync with your pc': 'برای همگام‌سازی با کامپیوتر روشنش کن',
+  'type these into daybook on your phone': 'این‌ها را در Daybook روی گوشی وارد کن',
+  address: 'نشانی', code: 'کد', 'no wi-fi found': 'وای‌فای پیدا نشد',
+  'stay running after closing, so the phone can sync': 'بعد از بستن هم اجرا بماند تا گوشی بتواند همگام شود',
+  'linked to {address}': 'وصل به {address}', 'not linked yet': 'هنوز وصل نشده',
+  change: 'تغییر', 'link your pc': 'وصل کردن کامپیوتر',
+  sections: 'بخش‌ها', 'untick to hide, arrows to reorder': 'برای پنهان کردن تیک را بردار؛ با فلش‌ها جابه‌جا کن',
+  'move {name} up': 'بردن {name} به بالا', 'move {name} down': 'بردن {name} به پایین',
+  'your journal is saved only in app files on this computer, not in an online database or account. if those files are deleted, everything is permanently lost, and reinstalling won’t bring it back.':
+    'نوشته‌هایت فقط در فایل‌های برنامه روی همین کامپیوتر ذخیره می‌شود، نه در پایگاه دادهٔ آنلاین یا حساب کاربری. اگر آن فایل‌ها پاک شوند، همه‌چیز برای همیشه از بین می‌رود و با نصب دوباره برنمی‌گردد.',
+  'your journal is saved only in app files on this phone, not in an online database or account. if you delete the app, everything is permanently lost, and reinstalling won’t bring it back.':
+    'نوشته‌هایت فقط در فایل‌های برنامه روی همین گوشی ذخیره می‌شود، نه در پایگاه دادهٔ آنلاین یا حساب کاربری. اگر برنامه را حذف کنی، همه‌چیز برای همیشه از بین می‌رود و با نصب دوباره برنمی‌گردد.',
+
+  // sync
+  sync: 'همگام‌سازی', 'syncing…': 'در حال همگام‌سازی…', synced: 'همگام شد', 'wrong code': 'کد اشتباه است',
+  'sync failed': 'همگام‌سازی ناموفق بود', 'can’t find your pc': 'کامپیوترت پیدا نشد',
+  'waiting for your phone…': 'منتظر گوشی…', 'open daybook on your phone': 'Daybook را روی گوشی باز کن',
+  'both are in daybook’s settings on your pc': 'هر دو در تنظیمات Daybook روی کامپیوتر هستند',
+
+  // window
+  minimize: 'کوچک کردن', 'maximize or restore': 'بزرگ کردن یا بازگرداندن',
+};
+
+export const isFarsi = () => data.lang === 'fa';
+
+// t('day {n} of {total}', { n: 3, total: 365 })
+export function t(text, values = {}) {
+  const out = (isFarsi() && FA[text]) || text;
+  return out.replace(/\{(\w+)\}/g, (all, name) => (name in values ? num(values[name]) : all));
+}
+
+// Farsi writes its own digits.
+export const num = (value) => (isFarsi() ? String(value).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]) : String(value));
+
+export const locale = () => (isFarsi() ? 'fa-IR-u-ca-gregory' : 'en-US');

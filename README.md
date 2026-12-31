@@ -2,7 +2,7 @@
 
 A calm journal for every day of 2027, for Windows and Android.
 
-A year in colors, a journal, sleep, a shelf, good moments and your own custom sections, in three themes. Everything stays on your device, with optional sync between PC and phone over your home network.
+A year in colors, a journal, sleep, a shelf, good moments and your own custom sections, in three themes and in English or Farsi. Everything stays on your device, with optional sync between PC and phone over your home network.
 
 ## Download
 

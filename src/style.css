@@ -3,7 +3,7 @@
   --bg: #ece5d8; --card: #f9f5ec; --text: #40382f; --muted: #6b6155; --line: #ddd3c2; --empty: #ece6da;
   --c0: #a2554b; --c1: #ae6152; --c2: #ba7059; --c3: #c68462; --c4: #cf9a6c; --c5: #d7b37b;
   --c6: #cdc18b; --c7: #a8b187; --c8: #8ea089; --c9: #869d9a; --c10: #8593a6;
-  --r: 10px; --r2: 18px; --body: 'EB Garamond', serif; --head: 'EB Garamond', serif; --size: 17px; --tile: 3px;
+  --r: 10px; --r2: 18px; --body: 'EB Garamond', 'Vazirmatn', serif; --head: 'EB Garamond', 'Vazirmatn', serif; --size: 17px; --tile: 3px;
   --enter: rise .55s cubic-bezier(.3,1.15,.5,1);
   color-scheme: light;
 }
@@ -12,7 +12,7 @@
   --bg: #d5dbc4; --card: #f2f3e7; --text: #2f3a2a; --muted: #55624b; --line: #d5dac3; --empty: #e3e7d4;
   --c0: #a35d4c; --c1: #b36d52; --c2: #c28059; --c3: #cc9563; --c4: #d3ab6e; --c5: #d6c07c;
   --c6: #bcbd7c; --c7: #9cad74; --c8: #7f9c6d; --c9: #668a6b; --c10: #52786a;
-  --r: 18px; --r2: 30px; --body: 'DM Sans', sans-serif; --head: 'DM Sans', sans-serif; --size: 15px; --tile: 50%;
+  --r: 18px; --r2: 30px; --body: 'DM Sans', 'Vazirmatn', sans-serif; --head: 'DM Sans', 'Vazirmatn', sans-serif; --size: 15px; --tile: 50%;
   --enter: pop .45s cubic-bezier(.3,1.2,.5,1);
   color-scheme: light;
 }
@@ -21,7 +21,7 @@
   --bg: #1b1917; --card: #262320; --text: #ded6c8; --muted: #b0a593; --line: #3d3833; --empty: #322e2a;
   --c0: #8f463c; --c1: #9d5342; --c2: #aa6247; --c3: #b4744d; --c4: #bb8855; --c5: #bfa064;
   --c6: #aea470; --c7: #89956e; --c8: #6f8673; --c9: #66837f; --c10: #6b7a8c;
-  --r: 5px; --r2: 9px; --body: 'IBM Plex Mono', monospace; --head: 'IBM Plex Mono', monospace; --size: 14px; --tile: 0px;
+  --r: 5px; --r2: 9px; --body: 'IBM Plex Mono', 'Vazirmatn', monospace; --head: 'IBM Plex Mono', 'Vazirmatn', monospace; --size: 14px; --tile: 0px;
   --enter: shutter .45s steps(12, end);
   color-scheme: dark;
 }
@@ -43,7 +43,7 @@ h1 { font-size: 2em; } h2 { font-size: 1.2em; } h3 { font-size: 1.05em; color: v
 .logo, .logo svg { display: block; width: 26px; height: 26px; }
 /* the tiles stay; behind them is exactly the app's own background */
 .logo .backing { fill: var(--bg); transition: fill .35s; }
-.nav { text-align: left; padding: 6px 12px; border-radius: var(--r); color: var(--muted); transition: background .2s, color .2s; }
+.nav { text-align: start; padding: 6px 12px; border-radius: var(--r); color: var(--muted); transition: background .2s, color .2s; }
 .nav:hover { color: var(--text); }
 .nav[aria-current="page"] { background: var(--card); color: var(--text); }
 hr { border: 0; border-top: 1px solid var(--line); margin: 8px 12px; }
@@ -58,9 +58,9 @@ main > header { display: flex; justify-content: space-between; align-items: cent
 .view > * { width: 100%; max-width: 760px; margin-inline: auto; }
 main { position: relative; }
 .view.has-fab { padding-bottom: 76px; }
-.fab { position: absolute; z-index: 2; right: 18px; bottom: 18px; min-width: 52px; height: 52px; padding: 0 18px; border-radius: 26px;
+.fab { position: absolute; z-index: 2; inset-inline-end: 18px; bottom: 18px; min-width: 52px; height: 52px; padding: 0 18px; border-radius: 26px;
   background: var(--text); color: var(--card); font-family: var(--head); font-size: 1.15em; box-shadow: 0 6px 18px rgb(35 28 22 / .24); }
-.fab[aria-label="add"] { padding: 0; font-size: 1.7em; line-height: 1; }
+.fab.plus { padding: 0; font-size: 1.7em; line-height: 1; }
 /* matcha's tiles are round, so its color keys are true circles rather than stretched ovals */
 [data-theme="matcha"] .swatches { justify-content: space-between; }
 [data-theme="matcha"] .swatches.swatches > * { flex: 0 1 24px; min-width: 0; height: auto; aspect-ratio: 1; }
@@ -94,7 +94,7 @@ main { position: relative; }
 .yeargrid { --s: min(22px, calc((100cqh - 111px) / 31), calc((100cqw - 56px) / 12)); display: grid;
   grid-template-columns: 18px repeat(12, var(--s)); grid-template-rows: 16px repeat(31, var(--s)); gap: 3px; }
 .axis { font-size: 11px; color: var(--muted); text-align: center; line-height: 1; align-self: center; }
-.num { text-align: right; padding-right: 3px; }
+.num { text-align: end; padding-inline-end: 3px; }
 .cell { position: relative; min-height: 0; padding: 0; background: var(--empty); border-radius: var(--tile);
   transition: transform .15s, filter .15s; }
 .cell:hover { transform: scale(1.3); filter: brightness(1.07); z-index: 1; }
@@ -112,11 +112,11 @@ main { position: relative; }
 .shelves section { display: flex; flex-direction: column; gap: 8px; }
 .card { position: relative; border: 1px solid var(--line); border-radius: var(--r); transition: transform .2s, border-color .2s; }
 .card:hover { transform: translateY(-2px); border-color: var(--muted); }
-.card .open { width: 100%; height: 100%; text-align: left; padding: 12px 14px; border-radius: inherit; display: flex; flex-direction: column; gap: 4px; }
+.card .open { width: 100%; height: 100%; text-align: start; padding: 12px 14px; border-radius: inherit; display: flex; flex-direction: column; gap: 4px; }
 .card small { color: var(--muted); display: flex; align-items: center; gap: 6px; }
-.card strong { font-weight: 400; font-family: var(--head); font-size: 1.1em; padding-right: 18px; }
+.card strong { font-weight: 400; font-family: var(--head); font-size: 1.1em; padding-inline-end: 18px; }
 .card p { white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
-.card > .quiet { position: absolute; top: 6px; right: 6px; }
+.card > .quiet { position: absolute; top: 6px; inset-inline-end: 6px; }
 .card > .quiet[data-armed] { background: var(--card); }
 .dot { width: 8px; height: 8px; border-radius: 50%; }
 .empty { color: var(--muted); text-align: center; margin: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -126,7 +126,7 @@ main { position: relative; }
 .narrow { width: 100%; max-width: 440px; align-self: center; flex: none; }
 .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; }
 .block { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
-.choice { text-align: left; padding: 9px 14px; border: 1px solid var(--line); border-radius: var(--r); display: flex; flex-direction: column; }
+.choice { text-align: start; padding: 9px 14px; border: 1px solid var(--line); border-radius: var(--r); display: flex; flex-direction: column; }
 .choice strong { font-weight: 400; font-family: var(--head); font-size: 1.1em; }
 .choice small, .choice[aria-pressed="true"] small { color: var(--muted); }
 .choice[aria-pressed="true"] { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); background: var(--hover); }
@@ -207,7 +207,15 @@ textarea { resize: none; }
 .sum .dot { width: 12px; height: 12px; }
 .chip.owl { align-self: center; }
 .chip.owl[aria-pressed="true"] { background: var(--text); color: var(--card); }
-.view > .notice { margin-top: 22px; text-align: center; font-size: .85em; opacity: .65; }
+.view > .notice { margin-top: auto; padding-top: 22px; text-align: center; font-size: .85em; opacity: .65; }
+
+/* whatever someone types reads in its own direction, whichever language the app is in */
+input:not(:placeholder-shown), textarea:not(:placeholder-shown), .card p, .card strong, .tip p, .quote { unicode-bidi: plaintext; text-align: start; }
+/* tabular figures spread Persian digits apart */
+[dir="rtl"] .timefield span, [dir="rtl"] .wheel button { font-variant-numeric: normal; }
+[dir="rtl"] .card strong { padding-inline-end: 30px; }
+/* Persian letters join up, so they can't be spaced apart */
+[dir="rtl"] .intro-button { letter-spacing: 0; }
 
 /* the window has no system title bar: the top row and the name drag it */
 #top { display: flex; align-items: center; gap: 12px; flex: none; min-height: 24px; }
@@ -296,7 +304,7 @@ textarea { resize: none; }
   #right { min-height: 0; }
   #top { min-height: 40px; flex-wrap: wrap; row-gap: 6px; }
   #head { display: flex; flex: 1; min-width: 0; }
-  #head header { display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 4px; }
+  #head header { display: flex; align-items: center; gap: 8px; min-width: 0; padding-inline-start: 4px; }
   #head h1 { font-size: 1.55em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #progress { order: 9; flex: 0 0 100%; height: 6px; }
   .dotbtn { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--card); color: var(--text); }

@@ -24,6 +24,7 @@
     "@fontsource/dm-sans": "^6.0.2",
     "@fontsource/eb-garamond": "^6.0.2",
     "@fontsource/ibm-plex-mono": "^6.0.2",
+    "@fontsource/vazirmatn": "^6.0.2",
     "dictionary-en": "^4.0.0",
     "nspell": "^2.1.5"
   }

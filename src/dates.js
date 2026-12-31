@@ -1,3 +1,5 @@
+import { locale } from './i18n.js';
+
 export const YEAR = 2027;
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -18,8 +20,8 @@ export const nearestDay = () => {
 
 const parse = (k) => new Date(`${k}T12:00:00`);
 export const label = (k) =>
-  parse(k).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toLowerCase();
+  parse(k).toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric' }).toLowerCase();
 export const short = (k) =>
-  parse(k).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toLowerCase();
+  parse(k).toLocaleDateString(locale(), { month: 'short', day: 'numeric' }).toLowerCase();
 export const monthName = (m) =>
-  new Date(YEAR, m, 1).toLocaleDateString('en-US', { month: 'long' }).toLowerCase();
+  new Date(YEAR, m, 1).toLocaleDateString(locale(), { month: 'long' }).toLowerCase();

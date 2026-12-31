@@ -28,7 +28,7 @@ function rectOf(area, start, end) {
   const style = getComputedStyle(area);
   const box = area.getBoundingClientRect();
   const copy = document.createElement('div');
-  for (const p of ['font', 'letterSpacing', 'lineHeight', 'padding', 'borderWidth', 'borderStyle', 'boxSizing', 'textTransform', 'wordSpacing', 'tabSize']) copy.style[p] = style[p];
+  for (const p of ['font', 'letterSpacing', 'lineHeight', 'padding', 'borderWidth', 'borderStyle', 'boxSizing', 'textTransform', 'wordSpacing', 'tabSize', 'direction', 'unicodeBidi']) copy.style[p] = style[p];
   Object.assign(copy.style, {
     position: 'fixed', visibility: 'hidden', whiteSpace: 'pre-wrap', overflowWrap: 'break-word',
     left: box.x + 'px', top: box.y - area.scrollTop + 'px',

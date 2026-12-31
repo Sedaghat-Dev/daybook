@@ -1,4 +1,6 @@
 // How good a night was, from when it started and how long it lasted.
+import { isFarsi, t } from './i18n.js';
+
 // worst to best; 'night owl' is a night with no sleep at all
 export const LEVELS = ['night owl', 'restless', 'terrible', 'fair', 'good', 'great'];
 
@@ -8,7 +10,10 @@ export const slept = (bed, wake) => (minutes(wake) - minutes(bed) + 1440) % 1440
 export function hours(bed, wake) {
   if (!bed || !wake) return '';
   const total = slept(bed, wake);
-  return `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, '0')}m`;
+  const [h, m] = [Math.floor(total / 60), total % 60];
+  // Farsi says a round number of hours without "and zero minutes"
+  if (isFarsi()) return t(m ? '{h}h {m}m' : '{h}h', { h, m });
+  return `${h}h ${String(m).padStart(2, '0')}m`;
 }
 
 // The place of a saved night in LEVELS, or null if there's nothing to grade yet.

@@ -7,7 +7,9 @@ const GLIDE = 'cubic-bezier(.2,.8,.2,1)';
 
 const play = (el, frames, ms, delay = 0, easing = SPRING) => el?.animate(frames, { duration: ms, delay, easing, fill: 'backwards' });
 const small = (scale, extra = '') => [{ opacity: 0, transform: `scale(${scale}) ${extra}` }, { opacity: 1, transform: 'none' }];
-const from = (x, y) => [{ opacity: 0, transform: `translate(${x}px, ${y}px)` }, { opacity: 1, transform: 'none' }];
+// sideways movement runs the other way in a right-to-left language
+const mirror = () => (document.documentElement.dir === 'rtl' ? -1 : 1);
+const from = (x, y) => [{ opacity: 0, transform: `translate(${x * mirror()}px, ${y}px)` }, { opacity: 1, transform: 'none' }];
 
 // things slide in from just past the edges, which would flash a scroll bar on a page that fits
 function still(main) {
@@ -57,7 +59,7 @@ export function enter(main, side, strip, opening = false) {
   main.querySelectorAll('.welcome > *, .card, .block, .shelves h3, .empty > *, .stack.narrow > *, .calhead')
     .forEach((el, i) => play(el, from(0, 20), 440, 40 + Math.min(i, 12) * 42));
 
-  play(strip.firstElementChild, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], 900, 0, GLIDE);
+  play(strip.firstElementChild, [{ clipPath: mirror() > 0 ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0)' }], 900, 0, GLIDE);
 
   done();
 }

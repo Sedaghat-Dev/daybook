@@ -1,5 +1,6 @@
 // The opening: the logo appears, its tiles burst outward as it turns into a sync button,
 // and the app fades in behind it. Only position and opacity ever animate, which keeps it smooth.
+import { t } from './i18n.js';
 import { data } from './store.js';
 import { h } from './ui.js';
 import { syncNow } from './sync.js';
@@ -16,15 +17,15 @@ export function intro(opened) {
   const card = h('span', { className: 'intro-card' });
   const tiles = TILES.map((c) => h('i', { style: `background:var(--c${c})` }));
   const mark = h('span', { className: 'intro-tiles', ariaHidden: 'true' }, tiles);
-  const word = h('span', {}, 'sync');
-  const button = h('button', { type: 'button', className: 'intro-button', ariaLabel: 'sync', disabled: true }, word);
+  const word = h('span', {}, t('sync'));
+  const button = h('button', { type: 'button', className: 'intro-button', ariaLabel: t('sync'), disabled: true }, word);
   // with no second device there is nothing to sync, so the logo simply opens the app
   screen.append(card, data.second ? button : '', mark);
 
   // calm is a little quicker, drifts the tiles instead of throwing them, and never bounces
-  const t = (ms) => (calm ? ms * .75 : ms);
+  const pace = (ms) => (calm ? ms * .75 : ms);
   const run = (el, frames, { duration, delay = 0, easing }) => el.animate(frames,
-    { fill: 'both', duration: t(duration), delay: t(delay), ...easing && { easing } });
+    { fill: 'both', duration: pace(duration), delay: pace(delay), ...easing && { easing } });
   const GLIDE = 'cubic-bezier(.22,.7,.2,1)';
   const SPRING = calm ? GLIDE : 'cubic-bezier(.3,1.35,.5,1)';
   let leaving = false;
@@ -51,14 +52,14 @@ export function intro(opened) {
         { opacity: 0, transform: `translate(${x * (calm ? 14 : 38)}px,${y * (calm ? 14 : 38)}px) scale(${calm ? .8 : .45}) rotate(${calm ? 0 : (x - y) * 20}deg)` },
       ], { duration: 700, delay: BURST, easing: GLIDE });
     });
-    if (!data.second) return setTimeout(() => leave(false), t(BURST + 250));
+    if (!data.second) return setTimeout(() => leave(false), pace(BURST + 250));
     run(button, [{ opacity: 0, transform: 'scale(.55,1)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 650, delay: BURST, easing: SPRING });
     run(word, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 420, delay: BURST + 220, easing: GLIDE });
     setTimeout(() => {
       if (leaving) return;
       button.disabled = false;
       button.focus({ preventScroll: true });
-    }, t(BURST + 650));
+    }, pace(BURST + 650));
   }
 
   async function leave(sync) {

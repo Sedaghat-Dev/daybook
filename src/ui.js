@@ -1,3 +1,4 @@
+import { isFarsi, locale, num, t } from './i18n.js';
 import { ALL, YEAR, daysIn, key, label, monthName, todayKey } from './dates.js';
 
 export function h(tag, props = {}, ...kids) {
@@ -24,7 +25,7 @@ export function swatches(colors, value, onPick) {
   const row = h('div', { className: 'swatches' });
   const paint = () => [...row.children].forEach((b, i) => b.setAttribute('aria-pressed', String(current === i)));
   row.append(...colors.map((c, i) => h('button', {
-    type: 'button', style: `background:${c}`, ariaLabel: `rating ${i + 1} of ${colors.length}`,
+    type: 'button', style: `background:${c}`, ariaLabel: t('rating {n} of {total}', { n: i + 1, total: colors.length }),
     onclick: () => { current = current === i ? null : i; paint(); onPick(current); },
   })));
   paint();
@@ -49,13 +50,13 @@ export const field = (name, control) => h('label', { className: 'field' }, h('sp
 // First click arms, second click deletes.
 export function remover(onConfirm) {
   return h('button', {
-    type: 'button', className: 'quiet', textContent: '×', ariaLabel: 'delete',
+    type: 'button', className: 'quiet', textContent: '×', ariaLabel: t('delete'),
     onclick: (e) => {
       e.stopPropagation();
       const b = e.currentTarget;
       if (b.dataset.armed) return onConfirm();
       b.dataset.armed = '1';
-      b.textContent = 'delete?';
+      b.textContent = t('delete?');
       setTimeout(() => { delete b.dataset.armed; b.textContent = '×'; }, 2500);
     },
   });
@@ -65,9 +66,9 @@ export function remover(onConfirm) {
 export function popup(title, body, { from, onClose } = {}) {
   const box = h('dialog', { className: 'pop' },
     h('header', {}, h('h2', {}, title),
-      h('button', { type: 'button', className: 'quiet', textContent: '×', ariaLabel: 'close', onclick: () => close() })),
+      h('button', { type: 'button', className: 'quiet', textContent: '×', ariaLabel: t('close'), onclick: () => close() })),
     body,
-    h('footer', {}, h('button', { type: 'button', className: 'solid', textContent: 'done', onclick: () => close() })));
+    h('footer', {}, h('button', { type: 'button', className: 'solid', textContent: t('done'), onclick: () => close() })));
   document.body.append(box);
   box.showModal();
   // without a text box to land in, focus the pop-up itself so no button starts out ringed
@@ -107,8 +108,8 @@ export function popup(title, body, { from, onClose } = {}) {
 export function panel({ line, action, onclick, note, colors, ends }) {
   const now = new Date();
   return h('aside', { className: 'welcome' },
-    h('p', { className: 'weekday' }, now.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase()),
-    h('p', { className: 'bigdate' }, now.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }).toLowerCase()),
+    h('p', { className: 'weekday' }, now.toLocaleDateString(locale(), { weekday: 'long' }).toLowerCase()),
+    h('p', { className: 'bigdate' }, now.toLocaleDateString(locale(), { month: 'long', day: 'numeric' }).toLowerCase()),
     h('p', { className: 'muted' }, line),
     h('button', { className: 'solid', textContent: action, onclick: (e) => onclick(e.currentTarget) }),
     note ? h('p', { className: 'quote' }, note) : null,
@@ -122,9 +123,9 @@ export function yearGrid(opts) {
   const today = todayKey();
   const grid = h('div', { className: 'yeargrid' });
   grid.append(h('span'));
-  for (const m of 'jfmamjjasond') grid.append(h('span', { className: 'axis' }, m));
+  for (const m of isFarsi() ? 'ژفمآمژژاساند' : 'jfmamjjasond') grid.append(h('span', { className: 'axis' }, m));
   for (let d = 1; d <= 31; d++) {
-    grid.append(h('span', { className: 'axis num', style: `grid-area:${d + 1}/1` }, d === 1 || d % 5 === 0 ? String(d) : ''));
+    grid.append(h('span', { className: 'axis num', style: `grid-area:${d + 1}/1` }, d === 1 || d % 5 === 0 ? num(d) : ''));
   }
   for (let m = 0; m < 12; m++) {
     grid.append(h('div', { className: 'month', style: `grid-column:${m + 2}` },
@@ -146,7 +147,7 @@ function showTip(el, k, lines) {
     h('div', { className: 'tipdate' },
       el.classList.contains('filled') ? h('i', { className: 'dot', style: `background:${el.style.background}` }) : null,
       label(k)),
-    lines.length ? lines.map((line) => h('p', {}, String(line))) : h('p', { className: 'muted' }, 'nothing yet'));
+    lines.length ? lines.map((line) => h('p', {}, num(line))) : h('p', { className: 'muted' }, t('nothing yet')));
   document.body.append(tip);
   const a = el.getBoundingClientRect();
   const b = tip.getBoundingClientRect();
@@ -182,13 +183,13 @@ export function monthCalendar(opts, rerender) {
   const step = (n) => () => { shownMonth = (m + n + 12) % 12; rerender(); };
   return h('div', { className: 'calendar' },
     h('div', { className: 'calhead' },
-      h('button', { className: 'quiet', textContent: '‹', ariaLabel: 'previous month', onclick: step(-1) }),
+      h('button', { className: 'quiet', textContent: '‹', ariaLabel: t('previous month'), onclick: step(-1) }),
       h('span', {}, monthName(m)),
-      h('button', { className: 'quiet', textContent: '›', ariaLabel: 'next month', onclick: step(1) })),
+      h('button', { className: 'quiet', textContent: '›', ariaLabel: t('next month'), onclick: step(1) })),
     h('div', { className: 'days' },
-      [...'mtwtfss'].map((d) => h('span', { className: 'axis' }, d)),
+      [...isFarsi() ? 'دسچپجشی' : 'mtwtfss'].map((d) => h('span', { className: 'axis' }, d)),
       Array.from({ length: offset }, () => h('span')),
-      Array.from({ length: daysIn(m) }, (_, i) => cell(key(m, i + 1), opts, today, String(i + 1)))));
+      Array.from({ length: daysIn(m) }, (_, i) => cell(key(m, i + 1), opts, today, num(i + 1)))));
 }
 
 // The text-free bar on top: it fills as the year passes, blending from month to
@@ -211,9 +212,10 @@ export function progressStrip(el, ratingOf) {
   const fill = h('i', { style: `width:${(filled / ALL.length) * 100}%` });
   if (stops.length === 1) fill.style.background = stops[0].color;
   else if (stops.length) {
+    const toward = isFarsi() ? 'left' : 'right';
     const points = stops.map((s) => `${s.color} ${Math.min(100, (s.at / filled) * 100)}%`);
-    fill.style.background = `linear-gradient(to right, ${points.join(', ')})`;
+    fill.style.background = `linear-gradient(to ${toward}, ${points.join(', ')})`;
   }
   el.replaceChildren(fill);
-  el.setAttribute('aria-label', `${passed} of ${ALL.length} days of ${YEAR} have passed`);
+  el.setAttribute('aria-label', t('{passed} of {total} days of 2027 have passed', { passed, total: ALL.length }));
 }

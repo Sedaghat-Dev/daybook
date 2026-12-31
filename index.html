@@ -8,6 +8,7 @@
     // the saved theme goes on before anything is drawn, so no other theme's colors show first
     try {
       const saved = window.disk ? window.disk.load() : JSON.parse(localStorage.getItem('journal'));
+      if (saved?.lang === 'fa') Object.assign(document.documentElement, { lang: 'fa', dir: 'rtl' });
       document.documentElement.dataset.theme = saved.theme === 'bloom' ? 'matcha' : saved.theme || 'linen';
     } catch { document.documentElement.dataset.theme = 'linen'; }
   </script>

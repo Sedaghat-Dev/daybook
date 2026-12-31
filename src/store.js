@@ -4,6 +4,7 @@ import { adopt, merge, snapshot, stamp } from '../shared/merge.js';
 const empty = () => ({
   version: 1,
   theme: 'linen',
+  lang: 'en',    // 'en' or 'fa'
   calm: false,
   start: 'year',
   order: [],     // base section ids
