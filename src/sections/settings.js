@@ -66,6 +66,8 @@ export function settings(view, rerender, base, own) {
         h('p', { className: 'muted' }, data.calm ? 'quiet and gentle, with soft fades' : 'springy, with things flowing into place')),
       block('second device', segmented([[false, 'off'], [true, 'on']], data.second, (second) => set({ second })), sync)),
     block('sections', h('p', { className: 'muted' }, 'untick to hide, arrows to reorder'),
-      rows(base), own.length ? [h('hr'), rows(own)] : null)));
+      rows(base), own.length ? [h('hr'), rows(own)] : null)),
+  h('p', { className: 'notice' }, `your journal is saved only in app files on this ${isPC ? 'computer' : 'phone'}, not in an online database or account. ${
+    isPC ? 'if those files are deleted' : 'if you delete the app'}, everything is permanently lost, and reinstalling won't bring it back.`));
   return {};
 }

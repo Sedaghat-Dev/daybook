@@ -1,6 +1,6 @@
 // How good a night was, from when it started and how long it lasted.
-// worst to best
-export const LEVELS = ['restless', 'terrible', 'fair', 'good', 'great'];
+// worst to best; 'night owl' is a night with no sleep at all
+export const LEVELS = ['night owl', 'restless', 'terrible', 'fair', 'good', 'great'];
 
 const minutes = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 export const slept = (bed, wake) => (minutes(wake) - minutes(bed) + 1440) % 1440;
@@ -11,7 +11,14 @@ export function hours(bed, wake) {
   return `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, '0')}m`;
 }
 
-// 0 (worst) to 4 (great), or null until both times are in. The target is in bed by
+// The place of a saved night in LEVELS, or null if there's nothing to grade yet.
+export const grade = (night) => {
+  if (night?.none) return 0;
+  const level = score(night?.bed, night?.wake);
+  return level === null ? null : level + 1;
+};
+
+// 0 (restless) to 4 (great), or null until both times are in. The target is in bed by
 // 10 pm and up at 6 am; whichever of the two misses by more sets the grade.
 export function score(bed, wake) {
   if (!bed || !wake) return null;

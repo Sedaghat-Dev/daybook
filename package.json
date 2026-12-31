@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "start": "vite build && electron .",
-    "pack": "vite build && electron-packager . \"Daybook\" --icon=build/icon.ico --platform=win32 --arch=x64 --out=release --overwrite --ignore=\"^/(src|release|public|android|\\.claude|\\.git)($|/)\""
+    "pack": "vite build && electron-packager . \"Daybook\" --icon=build/icon.ico --platform=win32 --arch=x64 --out=release --overwrite --ignore=\"^/(src|release|public|android|node_modules|README\\.md|\\.claude|\\.git)($|/)\""
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.1",

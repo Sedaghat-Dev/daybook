@@ -205,6 +205,9 @@ textarea { resize: none; }
 .wheel button[aria-selected="true"] { background: var(--text); color: var(--card); }
 .sum { display: flex; justify-content: center; align-items: center; gap: 8px; }
 .sum .dot { width: 12px; height: 12px; }
+.chip.owl { align-self: center; }
+.chip.owl[aria-pressed="true"] { background: var(--text); color: var(--card); }
+.view > .notice { margin-top: 22px; text-align: center; font-size: .85em; opacity: .65; }
 
 /* the window has no system title bar: the top row and the name drag it */
 #top { display: flex; align-items: center; gap: 12px; flex: none; min-height: 24px; }
