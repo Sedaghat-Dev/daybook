@@ -145,6 +145,8 @@ fn open_window(app: &AppHandle) {
     let Ok(window) = builder.build() else { return };
     if let Ok(handle) = window.hwnd() {
         windows_bits::window_identity(handle.0 as _);
+        let raw = handle.0 as usize;
+        let _ = window.run_on_main_thread(move || windows_bits::ignore_menu_key(raw));
     }
     dress(&window, &state, theme);
     std::thread::spawn(move || {

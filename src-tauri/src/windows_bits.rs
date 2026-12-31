@@ -1,16 +1,16 @@
 // The few things Tauri has no call for: the taskbar icon, the Start menu shortcut, startup.
 use std::path::Path;
 use windows::core::{w, Interface, HSTRING};
-use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::Storage::EnhancedStorage::{
     PKEY_AppUserModel_ID, PKEY_AppUserModel_RelaunchCommand, PKEY_AppUserModel_RelaunchDisplayNameResource,
 };
 use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
 use windows::Win32::UI::Shell::PropertiesSystem::{IPropertyStore, SHGetPropertyStoreForWindow};
 use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, IPersistFile, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED};
-use windows::Win32::UI::Shell::{IShellLinkW, SetCurrentProcessExplicitAppUserModelID, ShellLink};
+use windows::Win32::UI::Shell::{DefSubclassProc, IShellLinkW, SetCurrentProcessExplicitAppUserModelID, SetWindowSubclass, ShellLink};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetSystemMetrics, LoadImageW, MessageBoxW, SendMessageW, MB_ICONINFORMATION, MB_OK, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_LOADFROMFILE, SM_CXICON, SM_CXSMICON, WM_SETICON,
+    GetSystemMetrics, LoadImageW, MessageBoxW, SendMessageW, MB_ICONINFORMATION, MB_OK, SC_KEYMENU, WM_SYSCOMMAND, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_LOADFROMFILE, SM_CXICON, SM_CXSMICON, WM_SETICON,
 };
 use winreg::{enums::HKEY_CURRENT_USER, RegKey};
 
@@ -34,6 +34,22 @@ pub fn window_identity(window: *mut core::ffi::c_void) {
         let _ = store.SetValue(&PKEY_AppUserModel_RelaunchCommand, &PROPVARIANT::from(command.as_str()));
         let _ = store.SetValue(&PKEY_AppUserModel_RelaunchDisplayNameResource, &PROPVARIANT::from("Daybook"));
         let _ = store.SetValue(&PKEY_AppUserModel_ID, &PROPVARIANT::from(format!("{APP_ID}.window").as_str()));
+    }
+}
+
+// Tapping Alt (or F10) would open the window's menu, which this window doesn't show, and the
+// page stalls until the menu is left. Alt+Space still opens it.
+unsafe extern "system" fn no_menu_key(window: HWND, message: u32, w: WPARAM, l: LPARAM, _: usize, _: usize) -> LRESULT {
+    if message == WM_SYSCOMMAND && (w.0 as u32 & 0xFFF0) == SC_KEYMENU && l.0 != ' ' as isize {
+        return LRESULT(0);
+    }
+    unsafe { DefSubclassProc(window, message, w, l) }
+}
+
+// must run on the thread that made the window
+pub fn ignore_menu_key(window: usize) {
+    unsafe {
+        let _ = SetWindowSubclass(HWND(window as _), Some(no_menu_key), 1, 0);
     }
 }
 
