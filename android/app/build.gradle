@@ -24,8 +24,24 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // the key and its password are made by make-key.ps1 and stay on this computer
+    def keys = new Properties()
+    def keyFile = rootProject.file('keystore.properties')
+    if (keyFile.exists()) keyFile.withInputStream { keys.load(it) }
+    signingConfigs {
+        release {
+            if (keyFile.exists()) {
+                storeFile file(keys.storeFile)
+                storePassword keys.password
+                keyAlias 'daybook'
+                keyPassword keys.password
+            }
+        }
+    }
     buildTypes {
         release {
+            if (keyFile.exists()) signingConfig signingConfigs.release
+            shrinkResources true
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

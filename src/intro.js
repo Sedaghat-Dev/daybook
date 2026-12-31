@@ -23,7 +23,8 @@ export function intro(opened) {
   screen.append(card, data.second ? button : '', mark);
 
   // calm is a little quicker, drifts the tiles instead of throwing them, and never bounces
-  const pace = (ms) => (calm ? ms * .75 : ms);
+  // the phone's is quicker still
+  const pace = (ms) => ms * (calm ? .75 : 1) * (window.shell ? 1 : .72);
   const run = (el, frames, { duration, delay = 0, easing }) => el.animate(frames,
     { fill: 'both', duration: pace(duration), delay: pace(delay), ...easing && { easing } });
   const GLIDE = 'cubic-bezier(.22,.7,.2,1)';

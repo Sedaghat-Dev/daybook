@@ -19,7 +19,11 @@ function results(words, rerender, open) {
     h('button', { className: 'open', onclick: (e) => onclick(e.currentTarget) }, ...kids));
   const written = (list) => newest(data[list]).filter((x) => match(x.text))
     .map((x) => card((from) => open.entry(list, x, from, rerender), h('small', {}, short(x.date)), h('p', {}, x.text)));
+  const dreams = () => Object.entries(data.sleep).filter(([, night]) => night.dream && match(night.dream))
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([day, night]) => card((from) => open.night(day, from, rerender), h('small', {}, short(day)), h('p', {}, night.dream)));
   const groups = [
+    ['sleep', 'sleep', dreams],
     ['journal', 'journal', () => written('journal')],
     ['moments', 'good moments', () => written('moments')],
     ['shelf', 'shelf', () => data.shelf.filter((x) => match(x.title, x.verdict))
@@ -34,7 +38,8 @@ function results(words, rerender, open) {
 
 // Puts the field above a section's own page, which stays as it was until something is typed.
 export function searchable(view, page, rerender, open) {
-  if (!data.journal.length && !data.moments.length && !data.shelf.length) return view.append(page);
+  const dreamt = Object.values(data.sleep).some((night) => night.dream);
+  if (!data.journal.length && !data.moments.length && !data.shelf.length && !dreamt) return view.append(page);
   const found = h('div', { className: 'shelves' });
   const show = () => {
     const words = fold(query).split(/\s+/).filter(Boolean);
@@ -42,11 +47,15 @@ export function searchable(view, page, rerender, open) {
     found.hidden = !words.length;
     found.replaceChildren(...words.length ? [results(words, rerender, open)].flat() : []);
   };
-  const box = h('input', {
-    type: 'search', className: 'search', value: query, dir: 'auto',
+  const input = h('input', {
+    type: 'text', value: query, dir: 'auto', spellcheck: false, enterKeyHint: 'search',
     placeholder: t('search your writing'), ariaLabel: t('search your writing'),
-    oninput: (e) => { query = e.target.value; show(); },
+    oninput: (e) => { query = e.target.value; clear.hidden = !query; show(); },
+    onkeydown: (e) => { if (e.key === 'Escape') empty(); },
   });
+  const empty = () => { query = input.value = ''; clear.hidden = true; show(); input.focus(); };
+  const clear = h('button', { type: 'button', textContent: '×', ariaLabel: t('clear search'), hidden: !query, onclick: empty });
+  const glass = h('span', { ariaHidden: 'true', innerHTML: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>' });
   show();
-  view.append(box, found, page);
+  view.append(h('div', { className: 'searchbar' }, glass, input, clear), found, page);
 }

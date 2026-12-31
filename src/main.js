@@ -6,13 +6,14 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/vazirmatn/400.css';
 import '@fontsource/vazirmatn/500.css';
 import './style.css';
-import { isFarsi, t } from './i18n.js';
+import { isRtl, t } from './i18n.js';
 import logoSvg from './assets/logo.svg?raw';
 import { watchSpelling } from './spell.js';
 
 import { Capacitor } from '@capacitor/core';
 import { phone } from './phone.js';
 import { clearSearch } from './search.js';
+import { titleMenu } from './titlemenu.js';
 import { applyReminder } from './reminder.js';
 import { App } from '@capacitor/app';
 import { data } from './store.js';
@@ -28,8 +29,8 @@ import { settings, ordered } from './sections/settings.js';
 
 const BASE = [
   ['year', 'year', year],
-  ['journal', 'journal', journal],
   ['sleep', 'sleep', sleep],
+  ['journal', 'journal', journal],
   ['shelf', 'shelf', shelf],
   ['moments', 'good moments', moments],
 ];
@@ -73,7 +74,7 @@ function render() {
   const was = drawn;
   document.documentElement.dataset.theme = data.theme;
   document.documentElement.lang = data.lang;
-  document.documentElement.dir = isFarsi() ? 'rtl' : 'ltr';
+  document.documentElement.dir = isRtl() ? 'rtl' : 'ltr';
   for (const [el, name] of labelled) el.ariaLabel = t(name);
   window.shell?.theme(data.theme);
   phone?.setTheme({ name: data.theme });
@@ -132,6 +133,7 @@ if (window.shell) {
   const controls = document.getElementById('controls');
   controls.hidden = false;
   for (const button of controls.children) button.onclick = () => window.shell.window(button.dataset.do);
+  titleMenu();
 }
 
 // Android's back button closes the pop-up first, and leaves the app otherwise

@@ -4,6 +4,7 @@ import { data, save, uid } from '../store.js';
 import { nearestDay, short, ALL } from '../dates.js';
 import { h, popup, remover, segmented, field } from '../ui.js';
 import { searchable } from '../search.js';
+import { openNight } from './sleep.js';
 
 function drop(list, id, rerender) {
   data[list] = data[list].filter((x) => x.id !== id);
@@ -74,7 +75,7 @@ function editShelf(item, from, rerender) {
     { from, onClose: rerender });
 }
 
-const open = { entry: editEntry, shelf: editShelf };
+const open = { entry: editEntry, shelf: editShelf, night: openNight };
 
 export function shelf(view, rerender) {
   const edit = (item, from) => editShelf(item, from, rerender);

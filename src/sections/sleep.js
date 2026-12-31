@@ -10,7 +10,22 @@ const COLORS = ['color-mix(in srgb, var(--c0) 52%, #2b2142)', ...scaleColors('5'
 
 const describe = (night) => `${night.none ? t('no sleep') : hours(night.bed, night.wake)} · ${t(LEVELS[grade(night)])}`;
 
-function openNight(k, from, done) {
+// A few words with a night: a dream, say. The box appears only once asked for.
+function nightNote(k) {
+  const holder = h('div', { className: 'stack' });
+  const box = () => h('textarea', {
+    rows: 4, value: data.sleep[k]?.dream ?? '', dir: 'auto',
+    placeholder: t('a dream, or anything about the night'), ariaLabel: t('a dream, or anything about the night'),
+    oninput: (e) => setDay(data.sleep, k, { dream: e.target.value.trim() ? e.target.value : undefined }),
+  });
+  holder.append(data.sleep[k]?.dream ? box() : h('button', {
+    type: 'button', className: 'chip owl', textContent: t('add a dream or note'),
+    onclick: () => { const field = box(); holder.replaceChildren(field); field.focus(); },
+  }));
+  return holder;
+}
+
+export function openNight(k, from, done) {
   const result = h('p', { className: 'sum', ariaLive: 'polite' });
   const paint = () => {
     const night = data.sleep[k];
@@ -36,7 +51,7 @@ function openNight(k, from, done) {
   });
   const mark = () => owl.setAttribute('aria-pressed', String(!!data.sleep[k]?.none));
   fields(); paint(); mark();
-  popup(label(k), h('div', { className: 'stack' }, times, owl, result), { from, onClose: done });
+  popup(label(k), h('div', { className: 'stack' }, times, owl, result, nightNote(k)), { from, onClose: done });
 }
 
 function tonight(rerender) {
@@ -65,7 +80,8 @@ export function sleep(view, rerender) {
     title: (k) => {
       const r = data.sleep[k];
       const level = grade(r);
-      return level === null ? [] : [r.none ? t('no sleep') : hours(r.bed, r.wake), t(LEVELS[level])];
+      const night = level === null ? [] : [r.none ? t('no sleep') : hours(r.bed, r.wake), t(LEVELS[level])];
+      return [...night, r?.dream];
     },
     onDay: (k, el) => openNight(k, el, rerender),
   })));

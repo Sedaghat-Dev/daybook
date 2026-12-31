@@ -59,6 +59,21 @@ export function settings(view, rerender, base, own) {
       h('button', { className: 'chip', textContent: t(peer() ? 'change' : 'link your pc'), onclick: () => pair(rerender) }));
   }
 
+  // the two languages, and for Farsi a small button that turns the layout around
+  const languages = () => {
+    const row = segmented([['en', 'English'], ['fa', 'فارسی']], data.lang, (lang) => set({ lang }));
+    row.dir = 'ltr';
+    if (data.lang === 'fa') {
+      const name = t(data.rtl ? 'align to the left' : 'align to the right');
+      row.append(h('button', {
+        type: 'button', className: 'chip align', ariaLabel: name, title: name, ariaPressed: String(!!data.rtl),
+        innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M10 12h10M7 18h13"/></svg>',
+        onclick: () => set({ rtl: !data.rtl }),
+      }));
+    }
+    return row;
+  };
+
   // only the phone can remind
   const reminder = () => {
     const denied = h('p', { className: 'muted', hidden: true }, t('allow notifications for daybook in your phone’s settings'));
@@ -87,7 +102,7 @@ export function settings(view, rerender, base, own) {
       h('span', { className: 'sample' }, [1, 3, 5, 7, 9].map((i) => h('i', { style: `background:var(--c${i})` }))),
       h('span', {}, t(id)))))),
       // each language is named in itself, so it can be found from the other
-      block('language · زبان', segmented([['en', 'English'], ['fa', 'فارسی']], data.lang, (lang) => set({ lang }))),
+      block('language · زبان', languages()),
       block(t('animations'), segmented([[false, t('full')], [true, t('calm')]], data.calm, (calm) => set({ calm })),
         h('p', { className: 'muted' }, t(data.calm ? 'quiet and gentle, with soft fades' : 'springy, with things flowing into place'))),
       block(t('second device'), segmented([[false, t('off')], [true, t('on')]], data.second, (second) => set({ second })), sync),

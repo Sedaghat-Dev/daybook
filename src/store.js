@@ -6,6 +6,7 @@ const empty = () => ({
   version: 1,
   theme: 'linen',
   lang: 'en',    // 'en' or 'fa'
+  rtl: false,     // lay Farsi out from the right
   calm: false,
   reminder: false,        // the phone's evening reminder
   reminderTime: '21:00',

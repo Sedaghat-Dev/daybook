@@ -28,6 +28,12 @@
   };
 
   // no browser menu or browser shortcuts: this is an app
+  // the top row and the app's name drag the window, as its title bar would
+  addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || !e.target.closest?.('#top, .brand, #dragedge') || e.target.closest('button, input, textarea, .winmenu')) return;
+    e.preventDefault();
+    invoke('window_action', { action: e.detail === 2 ? 'maximize' : 'drag' });
+  });
   addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('keydown', (e) => {
     if (['F3', 'F5', 'F7', 'F12'].includes(e.key) || (e.ctrlKey && !e.altKey && /^[fghjoprsu]$/i.test(e.key))) e.preventDefault();

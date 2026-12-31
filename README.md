@@ -19,5 +19,5 @@ npm install
 npm run build
 npx @tauri-apps/cli@2 build   # Windows installer; needs Rust and the MSVC build tools (GitHub also builds it on every push)
 npx cap sync android
-cd android && ./gradlew assembleDebug
+cd android && ./gradlew assembleRelease   # signed once android/make-key.ps1 has been run
 ```

@@ -163,10 +163,7 @@ fn open_window(app: &AppHandle) {
     let theme = saved_theme(&state);
     // bridge.js is one function, run before the page
     let script = format!("({})();", include_str!("../bridge.js").trim());
-    // app-region lets the top row drag the window, maximize on double click and open the window menu
-    let mut args = String::from(
-        "--enable-features=msWebView2EnableDraggableRegions --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection",
-    );
+    let mut args = String::from("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection");
     let mut builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("daybook")
         .inner_size(1102.0, 762.0)
@@ -326,6 +323,7 @@ fn window_action(window: Window, action: String) {
     let _ = match action.as_str() {
         "minimize" => window.minimize(),
         "close" => window.close(),
+        "drag" => window.start_dragging(),
         _ if window.is_maximized().unwrap_or(false) => window.unmaximize(),
         _ => window.maximize(),
     };

@@ -1,4 +1,4 @@
-import { isFarsi, locale, num, t } from './i18n.js';
+import { isFarsi, isRtl, locale, num, t } from './i18n.js';
 import { ALL, YEAR, daysIn, key, label, monthName, todayKey } from './dates.js';
 
 export function h(tag, props = {}, ...kids) {
@@ -212,7 +212,7 @@ export function progressStrip(el, ratingOf) {
   const fill = h('i', { style: `width:${(filled / ALL.length) * 100}%` });
   if (stops.length === 1) fill.style.background = stops[0].color;
   else if (stops.length) {
-    const toward = isFarsi() ? 'left' : 'right';
+    const toward = isRtl() ? 'left' : 'right';
     const points = stops.map((s) => `${s.color} ${Math.min(100, (s.at / filled) * 100)}%`);
     fill.style.background = `linear-gradient(to ${toward}, ${points.join(', ')})`;
   }

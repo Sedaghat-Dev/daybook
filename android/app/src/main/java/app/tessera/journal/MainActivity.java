@@ -21,6 +21,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(ShellPlugin.class);
+        hideStatusBar();
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -92,5 +93,6 @@ public class MainActivity extends BridgeActivity {
         // a swipe from the top still shows it for a moment
         bars.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         bars.hide(WindowInsetsCompat.Type.statusBars());
+        bars.show(WindowInsetsCompat.Type.navigationBars());
     }
 }

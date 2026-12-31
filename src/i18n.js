@@ -94,6 +94,16 @@ const FA = {
   'waiting for your phone…': 'منتظر گوشی…', 'open daybook on your phone': 'Daybook را روی گوشی باز کن',
   'both are in daybook’s settings on your pc': 'هر دو در تنظیمات Daybook روی کامپیوتر هستند',
 
+  // alignment
+  'align to the right': 'راست‌چین', 'align to the left': 'چپ‌چین',
+
+  // the title bar's menu
+  maximize: 'بزرگ کردن', restore: 'بازگرداندن',
+
+  // a note with a night
+  'add a dream or note': 'افزودن خواب دیشب یا یادداشت', 'a dream, or anything about the night': 'خوابی که دیدی، یا هر چیزی از آن شب',
+  'clear search': 'پاک کردن جست‌وجو',
+
   // search
   'search your writing': 'جست‌وجو در نوشته‌ها', 'nothing found': 'چیزی پیدا نشد',
 
@@ -112,11 +122,15 @@ const FA = {
 };
 
 export const isFarsi = () => data.lang === 'fa';
+// Farsi keeps the app's left-to-right layout unless it is turned around in settings
+export const isRtl = () => isFarsi() && !!data.rtl;
 
 // t('day {n} of {total}', { n: 3, total: 365 })
 export function t(text, values = {}) {
-  const out = (isFarsi() && FA[text]) || text;
-  return out.replace(/\{(\w+)\}/g, (all, name) => (name in values ? num(values[name]) : all));
+  const farsi = isFarsi() && FA[text];
+  const out = (farsi || text).replace(/\{(\w+)\}/g, (all, name) => (name in values ? num(values[name]) : all));
+  // in a left-to-right page a Farsi phrase is fenced off, so its punctuation stays at its own end
+  return farsi && !data.rtl ? `\u2067${out}\u2069` : out;
 }
 
 // Farsi writes its own digits.

@@ -25,7 +25,7 @@ function card(line, color) {
   MARK.forEach((c, i) => box(467 + (i % 3) * 32, 70 + Math.floor(i / 3) * 32, 26, 7, color(`--c${c}`)));
 
   const family = isFarsi() ? '"Vazirmatn"' : '"EB Garamond"';
-  g.direction = isFarsi() ? 'rtl' : 'ltr';
+  g.direction = isFarsi() ? 'rtl' : 'ltr'; // by the words, whatever the layout
   g.textAlign = 'center';
   g.fillStyle = color('--text');
   let size = 62;
