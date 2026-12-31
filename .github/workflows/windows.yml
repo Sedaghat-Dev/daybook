@@ -2,7 +2,7 @@
 name: windows
 on:
   push:
-    branches: [tauri, main]
+    branches: [main]
   workflow_dispatch:
 jobs:
   build:
