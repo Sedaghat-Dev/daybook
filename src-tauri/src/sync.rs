@@ -60,7 +60,14 @@ impl Server {
         code: String,
         exchange: impl Fn(Value) -> Option<Value> + Send + Sync + 'static,
     ) -> Option<Server> {
-        let server = Arc::new(tiny_http::Server::http((host, port)).ok()?);
+        // a port just closed by turning sync off can take a moment to be free again
+        let server = (0..20).find_map(|attempt| {
+            if attempt > 0 {
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+            tiny_http::Server::http((host, port)).ok()
+        })?;
+        let server = Arc::new(server);
         let wanted_until = Arc::new(AtomicU64::new(0));
         let (listening, wanted) = (server.clone(), wanted_until.clone());
         let exchange = Arc::new(exchange);
