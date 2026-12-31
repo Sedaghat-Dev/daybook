@@ -46,9 +46,51 @@ fn write_text(dir: &PathBuf, name: &str, text: &str) -> std::io::Result<()> {
     fs::rename(part, dir.join(name))
 }
 
+// A copy a day is kept beside the journal, the last two weeks of them.
+const COPIES: usize = 14;
+
+fn copies(dir: &PathBuf) -> Vec<String> {
+    let mut names: Vec<String> = fs::read_dir(dir.join("backups"))
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
+        .filter(|name| name.starts_with("journal-") && name.ends_with(".json"))
+        .collect();
+    names.sort(); // the date is in the name, so oldest first
+    names
+}
+
+fn write_journal(dir: &PathBuf, text: &str) -> std::io::Result<()> {
+    write_text(dir, "journal.json", text)?;
+    // an empty journal is never worth a copy, and must not push a full one out
+    if !text.contains("\"stamps\":{}") {
+        let folder = dir.join("backups");
+        write_text(&folder, &format!("journal-{}.json", windows_bits::today()), text)?;
+        let names = copies(dir);
+        for old in &names[..names.len().saturating_sub(COPIES)] {
+            let _ = fs::remove_file(folder.join(old));
+        }
+    }
+    Ok(())
+}
+
+// The journal file, or the newest good copy if it has gone missing or can't be read.
+fn read_journal(dir: &PathBuf) -> Value {
+    let journal = read_json(dir, "journal.json");
+    if journal.is_object() {
+        return journal;
+    }
+    let folder = dir.join("backups");
+    copies(dir)
+        .iter()
+        .rev()
+        .find_map(|name| serde_json::from_str::<Value>(&fs::read_to_string(folder.join(name)).ok()?).ok())
+        .unwrap_or(Value::Null)
+}
+
 fn journal(state: &State) -> Value {
     let _held = state.files.lock().unwrap();
-    read_json(&state.dir, "journal.json")
+    read_journal(&state.dir)
 }
 
 fn known(theme: &str) -> &'static str {
@@ -221,12 +263,12 @@ fn apply_sync(app: &AppHandle) {
             let merged = {
                 // no pause between reading and writing, so a save from the window can't slip in
                 let _held = state.files.lock().unwrap();
-                let mut mine = read_json(&state.dir, "journal.json");
+                let mut mine = read_journal(&state.dir);
                 if !mine.is_object() {
                     mine = json!({});
                 }
                 let merged = sync::exchange_with(&mut mine, theirs);
-                write_text(&state.dir, "journal.json", &mine.to_string()).ok()?;
+                write_journal(&state.dir, &mine.to_string()).ok()?;
                 merged
             };
             let _ = app.emit("synced", merged.clone());
@@ -260,7 +302,7 @@ fn save(state: tauri::State<State>, json: String, seq: u64) {
         return;
     }
     *last = seq;
-    if let Err(error) = write_text(&state.dir, "journal.json", &json) {
+    if let Err(error) = write_journal(&state.dir, &json) {
         eprintln!("not saved: {error}");
     }
 }

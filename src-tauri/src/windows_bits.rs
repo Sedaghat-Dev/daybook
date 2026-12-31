@@ -6,6 +6,7 @@ use windows::Win32::Storage::EnhancedStorage::{
     PKEY_AppUserModel_ID, PKEY_AppUserModel_RelaunchCommand, PKEY_AppUserModel_RelaunchDisplayNameResource,
 };
 use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
+use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::UI::Shell::PropertiesSystem::{IPropertyStore, SHGetPropertyStoreForWindow};
 use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, IPersistFile, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED};
 use windows::Win32::UI::Shell::{DefSubclassProc, IShellLinkW, SetCurrentProcessExplicitAppUserModelID, SetWindowSubclass, ShellLink};
@@ -51,6 +52,12 @@ pub fn ignore_menu_key(window: usize) {
     unsafe {
         let _ = SetWindowSubclass(HWND(window as _), Some(no_menu_key), 1, 0);
     }
+}
+
+// the date here, as 2027-01-31
+pub fn today() -> String {
+    let now = unsafe { GetLocalTime() };
+    format!("{:04}-{:02}-{:02}", now.wYear, now.wMonth, now.wDay)
 }
 
 pub fn needs_webview() {

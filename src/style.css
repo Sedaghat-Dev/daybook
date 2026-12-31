@@ -338,3 +338,8 @@ input:not(:placeholder-shown), textarea:not(:placeholder-shown), .card p, .card 
   .wheel button { font-size: 1.3em; padding: 9px 0; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* search over the writing; [hidden] must win over the lists' own display */
+.view [hidden] { display: none; }
+.view > input.search { flex: none; border-radius: var(--r); }
+.view .none { text-align: center; }

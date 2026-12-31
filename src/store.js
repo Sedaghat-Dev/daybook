@@ -1,11 +1,14 @@
 // All data lives in one plain object, saved to a single file on this computer.
 import { adopt, merge, snapshot, stamp } from '../shared/merge.js';
+import { phone } from './phone.js';
 
 const empty = () => ({
   version: 1,
   theme: 'linen',
   lang: 'en',    // 'en' or 'fa'
   calm: false,
+  reminder: false,        // the phone's evening reminder
+  reminderTime: '21:00',
   start: 'year',
   order: [],     // base section ids
   hidden: {},    // sectionId -> true
@@ -21,10 +24,39 @@ const empty = () => ({
 
 const read = () => {
   if (window.disk) return window.disk.load();
-  return JSON.parse(localStorage.getItem('journal') || 'null');
+  const saved = localStorage.getItem('journal');
+  try {
+    return JSON.parse(saved || 'null');
+  } catch {
+    // keep what can't be read aside, and fall back to the last copy
+    localStorage.setItem('journal.broken', saved);
+    localStorage.removeItem('journal');
+    return null;
+  }
 };
 
+// The phone keeps a copy a day of its own (the PC does this itself).
+let copying;
+const copy = () => {
+  clearTimeout(copying);
+  copying = null;
+  const json = localStorage.getItem('journal');
+  if (json && !json.includes('"stamps":{}')) phone.backup({ json }).catch(() => {});
+};
+if (phone) {
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && copying) copy(); });
+}
+
 export const data = { ...empty(), ...read() };
+// nothing stored, or nothing readable: bring back the newest copy, if there is one
+if (phone && !localStorage.getItem('journal')) {
+  phone.latestBackup().then(({ json }) => {
+    if (!json || localStorage.getItem('journal')) return;
+    JSON.parse(json);
+    localStorage.setItem('journal', json);
+    location.reload();
+  }).catch(() => {});
+}
 if (data.theme === 'bloom') data.theme = 'matcha';
 
 // syncing is off until a second device is added; a phone that was already linked keeps it
@@ -36,6 +68,10 @@ let seen = snapshot(data);
 function write() {
   if (window.disk) window.disk.save(data);
   else localStorage.setItem('journal', JSON.stringify(data));
+  if (phone) {
+    clearTimeout(copying);
+    copying = setTimeout(copy, 2000);
+  }
 }
 
 export function save() {

@@ -4,6 +4,9 @@ import { data, save } from '../store.js';
 import { h, segmented } from '../ui.js';
 import { isPC, pair, peer } from '../sync.js';
 import { spread } from '../motion.js';
+import { phone } from '../phone.js';
+import { applyReminder } from '../reminder.js';
+import { timeFields } from '../timePicker.js';
 
 const THEMES = ['linen', 'matcha', 'graphite'];
 
@@ -56,6 +59,26 @@ export function settings(view, rerender, base, own) {
       h('button', { className: 'chip', textContent: t(peer() ? 'change' : 'link your pc'), onclick: () => pair(rerender) }));
   }
 
+  // only the phone can remind
+  const reminder = () => {
+    const denied = h('p', { className: 'muted', hidden: true }, t('allow notifications for daybook in your phone’s settings'));
+    return block(t('evening reminder'),
+      segmented([[false, t('off')], [true, t('on')]], data.reminder, async (on) => {
+        if (on && !(await phone.allowNotifications()).granted) {
+          denied.hidden = false;
+          return view.querySelector('.reminder .chip').click();
+        }
+        if (on !== data.reminder) set({ reminder: on });
+      }),
+      data.reminder
+        ? timeFields([{
+          name: 'remind me at', value: data.reminderTime, start: '21:00',
+          onPick: (time) => { data.reminderTime = time; save(); applyReminder(); },
+        }])
+        : h('p', { className: 'muted' }, t('one quiet note a day, at the time you choose')),
+      denied);
+  };
+
   view.append(h('div', { className: 'columns' },
     h('div', { className: 'stack' },
       block(t('theme'), h('div', { className: 'themes' }, THEMES.map((id) => h('button', {
@@ -67,7 +90,8 @@ export function settings(view, rerender, base, own) {
       block('language · زبان', segmented([['en', 'English'], ['fa', 'فارسی']], data.lang, (lang) => set({ lang }))),
       block(t('animations'), segmented([[false, t('full')], [true, t('calm')]], data.calm, (calm) => set({ calm })),
         h('p', { className: 'muted' }, t(data.calm ? 'quiet and gentle, with soft fades' : 'springy, with things flowing into place'))),
-      block(t('second device'), segmented([[false, t('off')], [true, t('on')]], data.second, (second) => set({ second })), sync)),
+      block(t('second device'), segmented([[false, t('off')], [true, t('on')]], data.second, (second) => set({ second })), sync),
+      phone ? Object.assign(reminder(), { className: 'block reminder' }) : null),
     block(t('sections'), h('p', { className: 'muted' }, t('untick to hide, arrows to reorder')),
       rows(base), own.length ? [h('hr'), rows(own)] : null)),
   h('p', { className: 'notice' }, t(isPC

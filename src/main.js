@@ -10,7 +10,10 @@ import { isFarsi, t } from './i18n.js';
 import logoSvg from './assets/logo.svg?raw';
 import { watchSpelling } from './spell.js';
 
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
+import { phone } from './phone.js';
+import { clearSearch } from './search.js';
+import { applyReminder } from './reminder.js';
 import { App } from '@capacitor/app';
 import { data } from './store.js';
 import { intro } from './intro.js';
@@ -39,6 +42,7 @@ const head = document.getElementById('head');
 const narrow = matchMedia('(max-width: 640px)');
 
 function go(id) {
+  if (id !== current) clearSearch();
   current = id;
   render();
   enter(main, side, strip);
@@ -50,7 +54,6 @@ const link = (id, name, more = '') => h('button', {
 
 const mark = logoSvg.replace('viewBox="0 0 96 96"', 'viewBox="19 19 58 58"');
 const syncLabel = h('small', { ariaLive: 'polite' });
-const phone = Capacitor.isNativePlatform() ? registerPlugin('Shell') : null;
 // the phone's round sync button, and the word on what it is doing
 const syncDot = document.getElementById('syncdot');
 const syncToast = document.getElementById('synctoast');
@@ -74,6 +77,7 @@ function render() {
   for (const [el, name] of labelled) el.ariaLabel = t(name);
   window.shell?.theme(data.theme);
   phone?.setTheme({ name: data.theme });
+  applyReminder();
   window.shell?.syncEnabled(data.second);
   syncDot.hidden = !data.second;
   if (!data.second) syncToast.textContent = '';

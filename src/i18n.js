@@ -94,6 +94,19 @@ const FA = {
   'waiting for your phone…': 'منتظر گوشی…', 'open daybook on your phone': 'Daybook را روی گوشی باز کن',
   'both are in daybook’s settings on your pc': 'هر دو در تنظیمات Daybook روی کامپیوتر هستند',
 
+  // search
+  'search your writing': 'جست‌وجو در نوشته‌ها', 'nothing found': 'چیزی پیدا نشد',
+
+  // the evening reminder
+  'evening reminder': 'یادآور شبانه', 'remind me at': 'ساعت یادآوری',
+  'one quiet note a day, at the time you choose': 'روزی یک یادآوری آرام، ساعتی که خودت انتخاب می‌کنی',
+  'allow notifications for daybook in your phone’s settings': 'اعلان‌های Daybook را در تنظیمات گوشی روشن کن',
+  'how was today?': 'امروز چطور بود؟',
+  'a line or two, before it slips away': 'یکی دو خط، پیش از آن‌که از یاد برود',
+  'the page is waiting, no rush': 'صفحه منتظرت است، عجله‌ای نیست',
+  'one thing worth keeping from today?': 'یک چیزِ ماندنی از امروز؟',
+  'a quiet minute for your day': 'یک دقیقهٔ آرام برای امروزت',
+
   // window
   minimize: 'کوچک کردن', 'maximize or restore': 'بزرگ کردن یا بازگرداندن',
 };
