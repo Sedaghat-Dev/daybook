@@ -20,7 +20,8 @@ import { data } from './store.js';
 import { intro } from './intro.js';
 import { enter, glance, changed } from './motion.js';
 import { status, syncNow, watchSync } from './sync.js';
-import { h, progressStrip, hideTip } from './ui.js';
+import { h, hideTip } from './ui.js';
+import { ribbon } from './ribbon.js';
 import { year } from './sections/year.js';
 import { journal, moments, shelf } from './sections/writing.js';
 import { sleep } from './sections/sleep.js';
@@ -124,7 +125,7 @@ function render() {
   head.replaceChildren(...narrow.matches ? [header] : []);
   main.replaceChildren(...[narrow.matches ? null : header, view, add].filter(Boolean));
   view.scrollTop = scroll;
-  progressStrip(strip, (k) => data.year[k]?.v);
+  ribbon(strip, render);
   drawn = id;
   if (was === id) changed(main, before);
 }

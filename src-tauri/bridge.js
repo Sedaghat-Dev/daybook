@@ -30,7 +30,7 @@
   // no browser menu or browser shortcuts: this is an app
   // the top row and the app's name drag the window, as its title bar would
   addEventListener('mousedown', (e) => {
-    if (e.button !== 0 || !e.target.closest?.('#top, .brand, #dragedge') || e.target.closest('button, input, textarea, .winmenu')) return;
+    if (e.button !== 0 || !e.target.closest?.('#top, .brand, #dragedge') || e.target.closest('button, input, textarea, .winmenu, #progress')) return;
     e.preventDefault();
     invoke('window_action', { action: e.detail === 2 ? 'maximize' : 'drag' });
   });

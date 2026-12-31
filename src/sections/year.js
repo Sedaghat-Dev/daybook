@@ -3,16 +3,20 @@ import { data, setDay } from '../store.js';
 import { ALL, label, nearestDay, todayKey } from '../dates.js';
 import { h, popup, panel, swatches, scaleColors, yearGrid } from '../ui.js';
 
+// A day is rated 0 to 4. Days from before, rated out of eleven, show as the nearest of the five.
+const rating = (rec) => rec?.r ?? (rec?.v === null || rec?.v === undefined ? null : Math.round(rec.v * 0.4));
+const COLORS = scaleColors('5');
+
 export const dayColor = (k) => {
-  const v = data.year[k]?.v;
-  return v === null || v === undefined ? '' : `var(--c${v})`;
+  const level = rating(data.year[k]);
+  return level === null ? '' : COLORS[level];
 };
 
 export function openDay(k, from, done) {
   const rec = data.year[k] ?? {};
   popup(label(k), h('div', { className: 'stack' },
     h('span', { className: 'muted' }, t('how was it?')),
-    swatches(scaleColors('11'), rec.v, (v) => setDay(data.year, k, { v })),
+    swatches(COLORS, rating(rec), (r) => setDay(data.year, k, { r, v: undefined })),
     h('textarea', {
       rows: 3, maxLength: 200, value: rec.note ?? '', placeholder: t('a line about the day'),
       ariaLabel: t('small note'), autofocus: true,
@@ -33,7 +37,7 @@ function welcome(rerender) {
     action: t(before ? 'open january 1' : rec ? 'edit today' : 'fill in today'),
     onclick: (el) => openDay(k, el, rerender),
     note: rec?.note,
-    colors: scaleColors('11'),
+    colors: COLORS,
     ends: [t('rough'), t('great')],
   });
 }

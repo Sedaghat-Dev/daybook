@@ -25,7 +25,7 @@ public class Reminder extends BroadcastReceiver {
     static final String PREFS = "reminder";
     private static final String REMIND = "app.tessera.journal.REMIND";
     // Android keeps a channel's first sound for good, so a new sound needs a new name here
-    private static final String CHANNEL = "evening-kalimba";
+    private static final String CHANNEL = "evening-pond";
 
     static File folder(Context context) {
         File folder = new File(context.getFilesDir(), "reminder");
@@ -77,6 +77,7 @@ public class Reminder extends BroadcastReceiver {
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build());
         notes.deleteNotificationChannel("evening");
+        notes.deleteNotificationChannel("evening-kalimba");
         notes.createNotificationChannel(channel);
 
         // a different line each day

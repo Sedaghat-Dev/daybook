@@ -1,5 +1,5 @@
 import { isFarsi, isRtl, locale, num, t } from './i18n.js';
-import { ALL, YEAR, daysIn, key, label, monthName, todayKey } from './dates.js';
+import { YEAR, daysIn, key, label, monthName, todayKey } from './dates.js';
 
 export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
@@ -190,32 +190,4 @@ export function monthCalendar(opts, rerender) {
       [...isFarsi() ? 'دسچپجشی' : 'mtwtfss'].map((d) => h('span', { className: 'axis' }, d)),
       Array.from({ length: offset }, () => h('span')),
       Array.from({ length: daysIn(m) }, (_, i) => cell(key(m, i + 1), opts, today, num(i + 1)))));
-}
-
-// The text-free bar on top: it fills as the year passes, blending from month to
-// month through the average color of the days rated in each.
-export function progressStrip(el, ratingOf) {
-  const today = todayKey();
-  let ratedUpTo = 0;
-  const stops = [];
-  for (let m = 0; m < 12; m++) {
-    const days = Array.from({ length: daysIn(m) }, (_, d) => key(m, d + 1));
-    const ratings = days.map(ratingOf).filter((v) => v !== undefined && v !== null);
-    if (!ratings.length) continue;
-    const mean = Math.round(ratings.reduce((a, b) => a + b, 0) / ratings.length);
-    const last = days.findLast((k) => ratingOf(k) !== undefined && ratingOf(k) !== null);
-    ratedUpTo = ALL.indexOf(last) + 1;
-    stops.push({ color: `var(--c${mean})`, at: ALL.indexOf(days[0]) + days.length / 2 });
-  }
-  const passed = ALL.filter((k) => k <= today).length;
-  const filled = Math.max(passed, ratedUpTo);
-  const fill = h('i', { style: `width:${(filled / ALL.length) * 100}%` });
-  if (stops.length === 1) fill.style.background = stops[0].color;
-  else if (stops.length) {
-    const toward = isRtl() ? 'left' : 'right';
-    const points = stops.map((s) => `${s.color} ${Math.min(100, (s.at / filled) * 100)}%`);
-    fill.style.background = `linear-gradient(to ${toward}, ${points.join(', ')})`;
-  }
-  el.replaceChildren(fill);
-  el.setAttribute('aria-label', t('{passed} of {total} days of 2027 have passed', { passed, total: ALL.length }));
 }
