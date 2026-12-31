@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use std::fs;
 use std::path::PathBuf;
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -22,6 +22,7 @@ struct State {
     testing: bool,
     // held while the journal file is read or written, by the window or by a sync
     files: Mutex<()>,
+    last_save: Mutex<u64>,
     settings: Mutex<Value>, // { code, enabled, background }
     server: Mutex<Option<sync::Server>>,
     shortcut_theme: Mutex<String>,
@@ -32,7 +33,8 @@ fn read_json(dir: &PathBuf, name: &str) -> Value {
     let Ok(text) = fs::read_to_string(&file) else { return Value::Null };
     serde_json::from_str(&text).unwrap_or_else(|_| {
         // keep an unreadable file aside instead of overwriting it
-        let _ = fs::rename(&file, dir.join(format!("{name}.broken")));
+        let at = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
+        let _ = fs::rename(&file, dir.join(format!("{name}.broken-{at}")));
         Value::Null
     })
 }
@@ -117,23 +119,33 @@ fn open_window(app: &AppHandle) {
     }
     let state = app.state::<State>();
     let theme = saved_theme(&state);
-    // bridge.js is one function; it is called with the saved journal
-    let script = format!("({})({});", include_str!("../bridge.js").trim(), journal(&state));
+    // bridge.js is one function, run before the page
+    let script = format!("({})();", include_str!("../bridge.js").trim());
+    // app-region lets the top row drag the window, maximize on double click and open the window menu
+    let mut args = String::from(
+        "--enable-features=msWebView2EnableDraggableRegions --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection",
+    );
     let mut builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("daybook")
         .inner_size(1100.0, 760.0)
         .min_inner_size(760.0, 560.0)
+        .center()
         .decorations(false) // Windows 11 still rounds the corners and allows resizing and snapping
         .visible(false) // shown once the opening is in place, so nothing half-drawn flashes first
         .background_color(background_color(theme))
         .initialization_script(&script);
     // tests drive the window from outside, with a browser profile of their own
     if let (true, Ok(port)) = (state.testing, std::env::var("DAYBOOK_DEBUG_PORT")) {
-        builder = builder.data_directory(state.dir.join("webview")).additional_browser_args(&format!(
-            "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --remote-debugging-port={port}"
+        builder = builder.data_directory(state.dir.join("webview"));
+        args.push_str(&format!(
+            ",CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --remote-debugging-port={port}"
         ));
     }
+    builder = builder.additional_browser_args(&args);
     let Ok(window) = builder.build() else { return };
+    if let Ok(handle) = window.hwnd() {
+        windows_bits::window_identity(handle.0 as _);
+    }
     dress(&window, &state, theme);
     std::thread::spawn(move || {
         std::thread::sleep(Duration::from_secs(4));
@@ -238,8 +250,14 @@ fn change_settings(app: &AppHandle, key: &str, on: bool) {
 }
 
 #[tauri::command]
-fn save(state: tauri::State<State>, json: String) {
+fn save(state: tauri::State<State>, json: String, seq: u64) {
     let _held = state.files.lock().unwrap();
+    // saves are numbered, so one that arrives late never overwrites a newer one
+    let mut last = state.last_save.lock().unwrap();
+    if seq < *last {
+        return;
+    }
+    *last = seq;
     if let Err(error) = write_text(&state.dir, "journal.json", &json) {
         eprintln!("not saved: {error}");
     }
@@ -264,7 +282,6 @@ fn window_action(window: Window, action: String) {
     let _ = match action.as_str() {
         "minimize" => window.minimize(),
         "close" => window.close(),
-        "drag" => window.start_dragging(),
         _ if window.is_maximized().unwrap_or(false) => window.unmaximize(),
         _ => window.maximize(),
     };
@@ -321,11 +338,17 @@ fn main() {
         settings = json!({ "code": pairing_code(), "background": true });
         let _ = write_text(&dir, "sync.json", &settings.to_string());
     }
-    windows_bits::own_taskbar_identity();
+    // the old app ran on any Windows 10 PC; say what is missing instead of failing silently
+    if tauri::webview_version().is_err() {
+        windows_bits::needs_webview();
+        return;
+    }
+    windows_bits::app_identity();
     let state = State {
         dir,
         testing: testing.is_some(),
         files: Mutex::new(()),
+        last_save: Mutex::new(0),
         settings: Mutex::new(settings),
         server: Mutex::new(None),
         shortcut_theme: Mutex::new(String::new()),
@@ -338,6 +361,15 @@ fn main() {
     }
     builder
         .manage(state)
+        .register_uri_scheme_protocol("daybook", |context, _request| {
+            let journal = journal(&context.app_handle().state::<State>());
+            tauri::http::Response::builder()
+                .header("Access-Control-Allow-Origin", "*")
+                .header("Content-Type", "application/json; charset=utf-8")
+                .header("Cache-Control", "no-store")
+                .body(journal.to_string().into_bytes())
+                .unwrap()
+        })
         .invoke_handler(tauri::generate_handler![
             save, theme, window_action, ready, sync_enabled, sync_background, sync_info, sync_request
         ])

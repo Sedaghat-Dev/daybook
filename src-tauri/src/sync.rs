@@ -49,6 +49,7 @@ fn now() -> u64 {
 pub struct Server {
     server: Arc<tiny_http::Server>,
     wanted_until: Arc<AtomicU64>,
+    listener: Option<std::thread::JoinHandle<()>>,
 }
 
 impl Server {
@@ -57,17 +58,19 @@ impl Server {
         host: &str,
         port: u16,
         code: String,
-        exchange: impl Fn(Value) -> Option<Value> + Send + 'static,
+        exchange: impl Fn(Value) -> Option<Value> + Send + Sync + 'static,
     ) -> Option<Server> {
         let server = Arc::new(tiny_http::Server::http((host, port)).ok()?);
         let wanted_until = Arc::new(AtomicU64::new(0));
         let (listening, wanted) = (server.clone(), wanted_until.clone());
-        std::thread::spawn(move || {
+        let exchange = Arc::new(exchange);
+        let listener = std::thread::spawn(move || {
             for request in listening.incoming_requests() {
-                answer(request, &code, &wanted, &exchange);
+                let (code, wanted, exchange) = (code.clone(), wanted.clone(), exchange.clone());
+                std::thread::spawn(move || answer(request, &code, &wanted, exchange.as_ref()));
             }
         });
-        Some(Server { server, wanted_until })
+        Some(Server { server, wanted_until, listener: Some(listener) })
     }
 
     pub fn want(&self) {
@@ -78,6 +81,10 @@ impl Server {
 impl Drop for Server {
     fn drop(&mut self) {
         self.server.unblock();
+        // wait for the port to be let go, so turning sync straight back on works
+        if let Some(listener) = self.listener.take() {
+            let _ = listener.join();
+        }
     }
 }
 

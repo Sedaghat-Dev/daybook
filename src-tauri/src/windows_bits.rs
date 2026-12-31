@@ -2,18 +2,49 @@
 use std::path::Path;
 use windows::core::{w, Interface, HSTRING};
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
+use windows::Win32::Storage::EnhancedStorage::{
+    PKEY_AppUserModel_ID, PKEY_AppUserModel_RelaunchCommand, PKEY_AppUserModel_RelaunchDisplayNameResource,
+};
+use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
+use windows::Win32::UI::Shell::PropertiesSystem::{IPropertyStore, SHGetPropertyStoreForWindow};
 use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, IPersistFile, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED};
 use windows::Win32::UI::Shell::{IShellLinkW, SetCurrentProcessExplicitAppUserModelID, ShellLink};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetSystemMetrics, LoadImageW, SendMessageW, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_LOADFROMFILE, SM_CXICON, SM_CXSMICON, WM_SETICON,
+    GetSystemMetrics, LoadImageW, MessageBoxW, SendMessageW, MB_ICONINFORMATION, MB_OK, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_LOADFROMFILE, SM_CXICON, SM_CXSMICON, WM_SETICON,
 };
 use winreg::{enums::HKEY_CURRENT_USER, RegKey};
 
-// An id of its own keeps the taskbar from using the shortcut's saved icon, which Windows
-// does not redraw; the window's icon then follows the theme, live.
-pub fn own_taskbar_identity() {
+// the name Windows knows the app and its Start menu shortcut by
+const APP_ID: &str = "app.tessera.journal";
+
+pub fn app_identity() {
     unsafe {
-        let _ = SetCurrentProcessExplicitAppUserModelID(w!("app.tessera.journal.window"));
+        let _ = SetCurrentProcessExplicitAppUserModelID(&HSTRING::from(APP_ID));
+    }
+}
+
+// A window sharing the shortcut's id gets the shortcut's saved icon on the taskbar, which Windows
+// does not redraw. Under its own id the taskbar follows the window's icon, live. The relaunch
+// details make pinning it work.
+pub fn window_identity(window: *mut core::ffi::c_void) {
+    let Ok(exe) = std::env::current_exe() else { return };
+    unsafe {
+        let Ok(store) = SHGetPropertyStoreForWindow::<IPropertyStore>(HWND(window as _)) else { return };
+        let command = format!("\"{}\"", exe.display());
+        let _ = store.SetValue(&PKEY_AppUserModel_RelaunchCommand, &PROPVARIANT::from(command.as_str()));
+        let _ = store.SetValue(&PKEY_AppUserModel_RelaunchDisplayNameResource, &PROPVARIANT::from("Daybook"));
+        let _ = store.SetValue(&PKEY_AppUserModel_ID, &PROPVARIANT::from(format!("{APP_ID}.window").as_str()));
+    }
+}
+
+pub fn needs_webview() {
+    unsafe {
+        MessageBoxW(
+            None,
+            w!("Daybook needs Microsoft Edge WebView2, which is missing on this PC.\n\nIt is free from developer.microsoft.com/microsoft-edge/webview2"),
+            w!("Daybook"),
+            MB_OK | MB_ICONINFORMATION,
+        );
     }
 }
 
@@ -44,6 +75,9 @@ pub fn shortcut(link: &Path, target: &Path, icon: &Path) -> windows::core::Resul
             shell.SetWorkingDirectory(&HSTRING::from(folder.as_os_str()))?;
         }
         shell.SetIconLocation(&HSTRING::from(icon.as_os_str()), 0)?;
+        let properties: IPropertyStore = shell.cast()?;
+        properties.SetValue(&PKEY_AppUserModel_ID, &PROPVARIANT::from(APP_ID))?;
+        properties.Commit()?;
         shell.cast::<IPersistFile>()?.Save(&HSTRING::from(link.as_os_str()), true)
     }
 }

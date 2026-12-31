@@ -1,13 +1,18 @@
-(saved) => {
+() => {
   const invoke = (command, args) => window.__TAURI_INTERNALS__.invoke(command, args);
 
+  let seq = 0;
   window.disk = {
-    // the copy in sessionStorage is the newer one if this window is ever reloaded
-    load: () => JSON.parse(sessionStorage.getItem('journal') ?? JSON.stringify(saved)),
+    // read straight from the file, and waited for, before the page goes on
+    load: () => {
+      const request = new XMLHttpRequest();
+      request.open('GET', 'http://daybook.localhost/journal', false);
+      request.send();
+      return JSON.parse(request.responseText);
+    },
     save: (data) => {
-      const json = JSON.stringify(data);
-      sessionStorage.setItem('journal', json);
-      invoke('save', { json });
+      seq = Math.max(seq + 1, Date.now());
+      invoke('save', { json: JSON.stringify(data), seq });
     },
   };
 
@@ -22,15 +27,9 @@
     onSynced: (callback) => window.__TAURI__.event.listen('synced', (e) => callback(e.payload)),
   };
 
-  // the top row and the app's name drag the window, as its title bar would
-  addEventListener('mousedown', (e) => {
-    if (e.button !== 0 || !e.target.closest?.('#top, .brand, #dragedge') || e.target.closest('button, input, textarea')) return;
-    e.preventDefault();
-    invoke('window_action', { action: e.detail === 2 ? 'maximize' : 'drag' });
-  });
   // no browser menu or browser shortcuts: this is an app
-  addEventListener('contextmenu', (e) => { if (!e.target.closest?.('input, textarea')) e.preventDefault(); });
+  addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('keydown', (e) => {
-    if (e.key === 'F5' || e.key === 'F7' || (e.ctrlKey && /^[rpfgj]$/i.test(e.key))) e.preventDefault();
+    if (['F3', 'F5', 'F7', 'F12'].includes(e.key) || (e.ctrlKey && !e.altKey && /^[fghjoprsu]$/i.test(e.key))) e.preventDefault();
   }, true);
 }
