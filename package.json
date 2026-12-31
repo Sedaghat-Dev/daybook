@@ -1,0 +1,30 @@
+{
+  "name": "journal-2027",
+  "productName": "Daybook",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "vite build && electron .",
+    "pack": "vite build && electron-packager . \"Daybook\" --icon=build/icon.ico --platform=win32 --arch=x64 --out=release --overwrite --ignore=\"^/(src|release|public|android|\\.claude|\\.git)($|/)\""
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.3",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@fontsource/dm-sans": "^6.0.2",
+    "@fontsource/eb-garamond": "^6.0.2",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "dictionary-en": "^4.0.0",
+    "nspell": "^2.1.5"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "appId": "app.tessera.journal",
+  "appName": "Daybook",
+  "webDir": "dist",
+  "server": { "androidScheme": "http", "cleartext": true }
+}

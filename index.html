@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>daybook</title>
+  <script>
+    // the saved theme goes on before anything is drawn, so no other theme's colors show first
+    try {
+      const saved = window.disk ? window.disk.load() : JSON.parse(localStorage.getItem('journal'));
+      document.documentElement.dataset.theme = saved.theme === 'bloom' ? 'matcha' : saved.theme || 'linen';
+    } catch { document.documentElement.dataset.theme = 'linen'; }
+  </script>
+</head>
+<body>
+  <div id="intro"></div>
+  <div id="dragedge"></div>
+  <div id="app">
+    <nav id="side"></nav>
+    <div id="right">
+      <div id="top">
+        <div id="head"></div>
+        <div id="progress" role="img"></div>
+        <button type="button" id="labdot" class="dotbtn" aria-label="lab">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button type="button" id="setdot" class="dotbtn" aria-label="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h3m5 0h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg>
+        </button>
+        <button type="button" id="syncdot" class="dotbtn" aria-label="sync">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8m0-4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16m0 4v-4h-4"/></svg>
+        </button>
+        <div id="synctoast" aria-live="polite"></div>
+        <div id="controls" hidden>
+          <button type="button" data-do="minimize" aria-label="minimize"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+          <button type="button" data-do="maximize" aria-label="maximize or restore"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="2"/></svg></button>
+          <button type="button" data-do="close" aria-label="close"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7m0-7l-7 7"/></svg></button>
+        </div>
+      </div>
+      <main id="main"></main>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

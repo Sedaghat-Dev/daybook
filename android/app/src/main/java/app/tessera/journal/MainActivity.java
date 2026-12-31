@@ -1,0 +1,96 @@
+package app.tessera.journal;
+
+import android.content.ComponentName;
+import android.content.pm.PackageManager;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.WindowManager;
+import androidx.activity.EdgeToEdge;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+
+    static final String[] THEMES = { "linen", "matcha", "graphite" };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(ShellPlugin.class);
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams params = getWindow().getAttributes();
+            params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(params);
+        }
+        applyTheme(savedTheme());
+        // Capacitor queues a step during startup that shows every system bar again; this runs right after it
+        new Handler(Looper.getMainLooper()).post(() -> applyTheme(savedTheme()));
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        hideStatusBar();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideStatusBar();
+    }
+
+    // The launcher icon changes only once the app is out of sight, so switching never closes it.
+    @Override
+    public void onStop() {
+        super.onStop();
+        String theme = savedTheme();
+        PackageManager packages = getPackageManager();
+        // turn the new icon on before the old ones off, so there is always one
+        setIcon(packages, theme, PackageManager.COMPONENT_ENABLED_STATE_ENABLED);
+        for (String other : THEMES) {
+            if (!other.equals(theme)) setIcon(packages, other, PackageManager.COMPONENT_ENABLED_STATE_DISABLED);
+        }
+    }
+
+    private void setIcon(PackageManager packages, String theme, int state) {
+        ComponentName icon = new ComponentName(getPackageName(), getPackageName() + ".Icon_" + theme);
+        if (packages.getComponentEnabledSetting(icon) != state) {
+            packages.setComponentEnabledSetting(icon, state, PackageManager.DONT_KILL_APP);
+        }
+    }
+
+    private String savedTheme() {
+        return getSharedPreferences("shell", MODE_PRIVATE).getString("theme", "linen");
+    }
+
+    void useTheme(String theme) {
+        getSharedPreferences("shell", MODE_PRIVATE).edit().putString("theme", theme).apply();
+        applyTheme(theme);
+    }
+
+    private void applyTheme(String theme) {
+        int color = theme.equals("graphite") ? 0xFF1B1917 : theme.equals("matcha") ? 0xFFD5DBC4 : 0xFFECE5D8;
+        int splash = theme.equals("graphite") ? R.style.Splash_Graphite : theme.equals("matcha") ? R.style.Splash_Matcha : R.style.Splash_Linen;
+        getWindow().setBackgroundDrawable(new ColorDrawable(color));
+        // the web view is white until the page has drawn
+        getBridge().getWebView().setBackgroundColor(color);
+        // the next launch starts on this theme's color
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) getSplashScreen().setSplashScreenTheme(splash);
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        bars.setAppearanceLightNavigationBars(!theme.equals("graphite"));
+        hideStatusBar();
+    }
+
+    private void hideStatusBar() {
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        // a swipe from the top still shows it for a moment
+        bars.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        bars.hide(WindowInsetsCompat.Type.statusBars());
+    }
+}
