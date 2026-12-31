@@ -34,7 +34,7 @@ fn object(v: &mut Value) -> &mut Map<String, Value> {
 // Records from before syncing existed count as older than any later edit.
 fn adopt(d: &mut Value) {
     let keys: Vec<String> = records(d).keys().cloned().collect();
-    let stamps = object(&mut object(d).entry("stamps").or_insert(json!({})));
+    let stamps = object(object(d).entry("stamps").or_insert(json!({})));
     for k in keys {
         stamps.entry(k).or_insert(json!(1));
     }
