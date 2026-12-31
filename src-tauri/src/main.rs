@@ -377,13 +377,16 @@ fn main() {
         ])
         .setup(|app| {
             let app = app.handle();
-            apply_background(app);
             let state = app.state::<State>();
+            let hidden = std::env::args().any(|a| a == "--hidden");
+            // the window first, so nothing else holds up seeing it
+            if !hidden {
+                open_window(app);
+            }
+            apply_background(app);
             apply_shortcut(&state, saved_theme(&state));
             apply_sync(app);
-            if !std::env::args().any(|a| a == "--hidden") {
-                open_window(app);
-            } else if state.settings.lock().unwrap()["enabled"] != true {
+            if hidden && state.settings.lock().unwrap()["enabled"] != true {
                 app.exit(0);
             }
             Ok(())

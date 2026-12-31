@@ -5,7 +5,7 @@ use aes_gcm::{aead::Aead, Aes256Gcm, KeyInit, Nonce};
 use serde_json::{json, Value};
 use std::io::Read;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 use tiny_http::{Header, Method, Request, Response};
 
@@ -16,18 +16,18 @@ fn cipher(code: &str) -> Aes256Gcm {
     Aes256Gcm::new(&key.into())
 }
 
-fn seal(value: &Value, code: &str) -> Option<Vec<u8>> {
+fn seal(value: &Value, cipher: &Aes256Gcm) -> Option<Vec<u8>> {
     let iv: [u8; 12] = rand::random();
-    let body = cipher(code).encrypt(Nonce::from_slice(&iv), value.to_string().as_bytes()).ok()?;
+    let body = cipher.encrypt(Nonce::from_slice(&iv), value.to_string().as_bytes()).ok()?;
     Some([iv.as_slice(), &body].concat())
 }
 
 // Nothing if the code is wrong.
-fn unseal(bytes: &[u8], code: &str) -> Option<Value> {
+fn unseal(bytes: &[u8], cipher: &Aes256Gcm) -> Option<Value> {
     if bytes.len() < 12 {
         return None;
     }
-    let plain = cipher(code).decrypt(Nonce::from_slice(&bytes[..12]), &bytes[12..]).ok()?;
+    let plain = cipher.decrypt(Nonce::from_slice(&bytes[..12]), &bytes[12..]).ok()?;
     serde_json::from_slice(&plain).ok()
 }
 
@@ -72,10 +72,12 @@ impl Server {
         let wanted_until = Arc::new(AtomicU64::new(0));
         let (listening, wanted) = (server.clone(), wanted_until.clone());
         let exchange = Arc::new(exchange);
+        // the key takes a moment to work out, so it is worked out once, when first needed
+        let key = Arc::new(OnceLock::new());
         let listener = std::thread::spawn(move || {
             for request in listening.incoming_requests() {
-                let (code, wanted, exchange) = (code.clone(), wanted.clone(), exchange.clone());
-                std::thread::spawn(move || answer(request, &code, &wanted, exchange.as_ref()));
+                let (code, key, wanted, exchange) = (code.clone(), key.clone(), wanted.clone(), exchange.clone());
+                std::thread::spawn(move || answer(request, || key.get_or_init(|| cipher(&code)), &wanted, exchange.as_ref()));
             }
         });
         Some(Server { server: Some(server), port, wanted_until, listener: Some(listener) })
@@ -125,7 +127,12 @@ fn reply(request: Request, status: u16, body: Vec<u8>, kind: Option<&str>) {
     let _ = request.respond(response);
 }
 
-fn answer(mut request: Request, code: &str, wanted: &AtomicU64, exchange: &impl Fn(Value) -> Option<Value>) {
+fn answer<'a>(
+    mut request: Request,
+    key: impl Fn() -> &'a Aes256Gcm,
+    wanted: &AtomicU64,
+    exchange: &impl Fn(Value) -> Option<Value>,
+) {
     let url = request.url().to_string();
     match (request.method().clone(), url.as_str()) {
         (Method::Options, _) => reply(request, 204, Vec::new(), None),
@@ -138,10 +145,10 @@ fn answer(mut request: Request, code: &str, wanted: &AtomicU64, exchange: &impl 
             if request.as_reader().take(20_000_001).read_to_end(&mut body).is_err() || body.len() > 20_000_000 {
                 return reply(request, 413, Vec::new(), None);
             }
-            let Some(theirs) = unseal(&body, code) else {
+            let Some(theirs) = unseal(&body, key()) else {
                 return reply(request, 403, Vec::new(), None);
             };
-            match exchange(theirs).and_then(|mine| seal(&mine, code)) {
+            match exchange(theirs).and_then(|mine| seal(&mine, key())) {
                 Some(sealed) => {
                     wanted.store(0, Ordering::Relaxed);
                     reply(request, 200, sealed, None)
