@@ -2,6 +2,7 @@
 #![windows_subsystem = "windows"]
 
 mod merge;
+mod remind;
 mod sync;
 mod windows_bits;
 
@@ -26,6 +27,7 @@ struct State {
     settings: Mutex<Value>, // { code, enabled, background }
     server: Mutex<Option<sync::Server>>,
     shortcut_theme: Mutex<String>,
+    reminding: Mutex<()>,
 }
 
 fn read_json(dir: &PathBuf, name: &str) -> Value {
@@ -335,6 +337,16 @@ fn ready(window: Window) {
     let _ = window.set_focus();
 }
 
+// off the window's thread, since the scheduler takes a moment
+#[tauri::command]
+fn reminder(app: AppHandle, reminder: Value) {
+    std::thread::spawn(move || {
+        let state = app.state::<State>();
+        let _held = state.reminding.lock().unwrap();
+        remind::set(&state.dir, state.testing, &reminder);
+    });
+}
+
 #[tauri::command]
 fn sync_enabled(app: AppHandle, on: bool) {
     change_settings(&app, "enabled", on);
@@ -375,6 +387,12 @@ fn main() {
     let dir = testing.clone().map(PathBuf::from).unwrap_or_else(|| {
         PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join("Journal 2027")
     });
+    // started by the scheduler: the note and nothing else
+    if std::env::args().any(|a| a == "--remind") {
+        windows_bits::app_identity();
+        remind::show(&dir);
+        return;
+    }
     let mut settings = read_json(&dir, "sync.json");
     if !settings.is_object() {
         settings = json!({ "code": pairing_code(), "background": true });
@@ -394,6 +412,7 @@ fn main() {
         settings: Mutex::new(settings),
         server: Mutex::new(None),
         shortcut_theme: Mutex::new(String::new()),
+        reminding: Mutex::new(()),
     };
 
     let mut builder = tauri::Builder::default();
@@ -413,7 +432,7 @@ fn main() {
                 .unwrap()
         })
         .invoke_handler(tauri::generate_handler![
-            save, theme, window_action, ready, sync_enabled, sync_background, sync_info, sync_request
+            save, theme, window_action, ready, sync_enabled, sync_background, sync_info, sync_request, reminder
         ])
         .setup(|app| {
             let app = app.handle();

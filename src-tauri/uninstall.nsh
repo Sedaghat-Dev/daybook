@@ -1,4 +1,7 @@
-; the app adds itself to Windows startup while a second device is on; uninstalling takes that out
+; takes out what the app added to Windows: starting with it, and the evening reminder
 !macro NSIS_HOOK_POSTUNINSTALL
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Daybook"
+  nsExec::Exec 'schtasks /Delete /TN "Daybook reminder" /F'
+  Pop $0
+  DeleteRegKey HKCU "Software\Classes\daybook"
 !macroend

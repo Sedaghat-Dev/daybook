@@ -1,5 +1,5 @@
-// The phone's evening reminder. The app draws its cards, in its own type and the theme's colors,
-// and Android shows one at the chosen time.
+// The evening reminder. The app draws its cards, in its own type and the theme's colors, and
+// Android or Windows shows one at the chosen time.
 import { isFarsi, t } from './i18n.js';
 import { data } from './store.js';
 import { phone } from './phone.js';
@@ -37,9 +37,12 @@ function card(line, color) {
   return canvas.toDataURL('image/png').split(',')[1];
 }
 
+// whichever of the two can do the reminding
+export const remind = phone ? (reminder) => phone.setReminder(reminder) : window.shell?.reminder ?? null;
+
 let sent = '';
 export async function applyReminder() {
-  if (!phone) return;
+  if (!remind) return;
   const now = JSON.stringify([data.reminder, data.reminderTime, data.theme, data.lang]);
   if (now === sent) return;
   sent = now;
@@ -54,5 +57,5 @@ export async function applyReminder() {
     reminder.lines = LINES.map((line) => t(line));
     reminder.cards = reminder.lines.map((line) => card(line, color));
   }
-  phone.setReminder(reminder).catch(() => { sent = ''; });
+  remind(reminder).catch(() => { sent = ''; });
 }

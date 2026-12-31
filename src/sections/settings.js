@@ -5,7 +5,7 @@ import { h, segmented } from '../ui.js';
 import { isPC, pair, peer } from '../sync.js';
 import { spread } from '../motion.js';
 import { phone } from '../phone.js';
-import { applyReminder } from '../reminder.js';
+import { applyReminder, remind } from '../reminder.js';
 import { timeFields } from '../timePicker.js';
 
 const THEMES = ['linen', 'matcha', 'graphite'];
@@ -74,12 +74,12 @@ export function settings(view, rerender, base, own) {
     return row;
   };
 
-  // only the phone can remind
   const reminder = () => {
     const denied = h('p', { className: 'muted', hidden: true }, t('allow notifications for daybook in your phone’s settings'));
     return block(t('evening reminder'),
       segmented([[false, t('off')], [true, t('on')]], data.reminder, async (on) => {
-        if (on && !(await phone.allowNotifications()).granted) {
+        // Android asks first; Windows has its own switch in its settings
+        if (on && phone && !(await phone.allowNotifications()).granted) {
           denied.hidden = false;
           return view.querySelector('.reminder .chip').click();
         }
@@ -106,7 +106,7 @@ export function settings(view, rerender, base, own) {
       block(t('animations'), segmented([[false, t('full')], [true, t('calm')]], data.calm, (calm) => set({ calm })),
         h('p', { className: 'muted' }, t(data.calm ? 'quiet and gentle, with soft fades' : 'springy, with things flowing into place'))),
       block(t('second device'), segmented([[false, t('off')], [true, t('on')]], data.second, (second) => set({ second })), sync),
-      phone ? Object.assign(reminder(), { className: 'block reminder' }) : null),
+      remind ? Object.assign(reminder(), { className: 'block reminder' }) : null),
     block(t('sections'), h('p', { className: 'muted' }, t('untick to hide, arrows to reorder')),
       rows(base), own.length ? [h('hr'), rows(own)] : null)),
   h('p', { className: 'notice' }, t(isPC

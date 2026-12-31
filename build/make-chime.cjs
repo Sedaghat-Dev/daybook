@@ -1,15 +1,10 @@
-// The reminder's sounds, built from sine waves and noise (nothing recorded or downloaded).
+// The reminder's sounds, built from plain sine waves (nothing recorded or downloaded).
 // node build/make-chime.cjs            writes the one the app uses
 // node build/make-chime.cjs <folder>   writes every choice there, to listen to
 const fs = require('fs');
 const path = require('path');
 const RATE = 44100;
-const USE = 'pond';
-
-// the same "random" every run, so a sound never changes by itself
-let seed = 7;
-const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-const noise = () => random() * 2 - 1;
+const USE = 'felt';
 
 // takes the brightness off: everything above `cutoff` fades away
 function muffle(sound, cutoff, times = 2) {
@@ -26,63 +21,51 @@ function add(out, at, seconds, wave) {
   let phase = 0;
   const start = Math.round(at * RATE);
   for (let i = 0; i < seconds * RATE && start + i < out.length; i++) {
-    const [pitch, loud, hiss = 0] = wave(i / RATE);
+    const [pitch, loud] = wave(i / RATE);
     phase += (2 * Math.PI * pitch) / RATE;
-    out[start + i] += loud * (Math.sin(phase) + hiss * noise());
+    out[start + i] += loud * Math.sin(phase);
   }
 }
 
-// a drop falling into still water: a small rising "plip"
-const drop = (out, at, pitch, loud) => add(out, at, 0.5, (t) => [pitch * (1 + 0.9 * (1 - Math.exp(-t / 0.035))), loud * Math.min(1, t / 0.004) * Math.exp(-t / 0.07)]);
-
-// noise that swells and sinks, its brightness following along
-function swell(seconds, low, high, shape) {
-  const out = blank(seconds);
-  let held = 0;
-  let held2 = 0;
-  for (let i = 0; i < out.length; i++) {
-    const s = shape(i / out.length, i / RATE);
-    const k = 1 - Math.exp((-2 * Math.PI * (low + (high - low) * s)) / RATE);
-    held += k * (noise() - held);
-    held2 += k * (held - held2);
-    out[i] = held2 * s;
+// a small soft room around the note
+function room(dry, wet) {
+  const out = Float64Array.from(dry);
+  for (const [seconds, keep] of [[0.0297, 0.74], [0.0371, 0.72], [0.0411, 0.7], [0.0437, 0.68]]) {
+    const gap = Math.round(seconds * RATE);
+    const echo = new Float64Array(dry.length);
+    let soft = 0;
+    for (let i = gap; i < dry.length; i++) {
+      soft = soft * 0.5 + (dry[i - gap] + echo[i - gap] * keep) * 0.5;
+      echo[i] = soft;
+      out[i] += (wet / 4) * soft;
+    }
   }
   return out;
 }
-const arc = (x) => Math.sin(Math.PI * x) ** 2;
+
+// one note: its partials are [times the pitch, share, seconds to fade]
+function ding({ pitch, partials, rise, seconds, peak, cutoff, wet = 0.3 }) {
+  const dry = blank(seconds);
+  for (const [times, share, fade] of partials) {
+    add(dry, 0.01, seconds, (t) => [pitch * times, share * Math.min(1, t / rise) * Math.exp(-t / fade)]);
+  }
+  return { out: room(dry, wet), peak, cutoff };
+}
 
 const SOUNDS = {
-  // one drop into a pond, and a fainter one after it
-  pond: () => { const out = blank(1.2); drop(out, 0.02, 420, 1); drop(out, 0.34, 560, 0.35); return { out, peak: 0.12, cutoff: 1800 }; },
-  // a light breeze passing once
-  breeze: () => ({ out: swell(3.2, 120, 900, (x, t) => arc(x) * (0.85 + 0.15 * Math.sin(t * 7))), peak: 0.09, cutoff: 1500 }),
-  // one slow wave reaching the shore
-  wave: () => ({ out: swell(4, 90, 1100, (x) => (x < 0.55 ? arc(x / 1.1) : Math.exp(-(x - 0.55) / 0.12) * (1 - x) / 0.45)), peak: 0.1, cutoff: 1600 }),
-  // a few seconds of soft rain
-  rain: () => {
-    const out = swell(3, 500, 1400, (x) => arc(x) * 0.5);
-    for (let n = 0; n < 70; n++) { const at = 0.2 + random() * 2.4; drop(out, at, 500 + random() * 700, 0.06 * arc(at / 3) * random()); }
-    return { out, peak: 0.09, cutoff: 2200 };
-  },
-  // a distant owl, twice
-  owl: () => {
-    const out = blank(1.9);
-    for (const [at, long, loud] of [[0.05, 0.38, 0.8], [0.62, 0.8, 1]]) {
-      add(out, at, long, (t) => [345 - 18 * (t / long), loud * Math.sin(Math.PI * Math.min(1, t / long)) ** 1.5, 0.12]);
-    }
-    return { out, peak: 0.11, cutoff: 700 };
-  },
-  // a single soft knock on wood
-  wood: () => {
-    const out = blank(0.7);
-    add(out, 0.01, 0.6, (t) => [190, Math.min(1, t / 0.003) * Math.exp(-t / 0.075), 0.5 * Math.exp(-t / 0.006)]);
-    add(out, 0.01, 0.3, (t) => [515, 0.25 * Math.min(1, t / 0.003) * Math.exp(-t / 0.035)]);
-    return { out, peak: 0.14, cutoff: 1100 };
-  },
+  // warm and round, like a felt mallet on a small bell
+  felt: () => ding({ pitch: 523.25, rise: 0.012, seconds: 1.6, peak: 0.13, cutoff: 2200, partials: [[1, 1, 0.38], [2, 0.12, 0.16], [3, 0.03, 0.08]] }),
+  // lower and darker
+  dusk: () => ding({ pitch: 392, rise: 0.02, seconds: 2, peak: 0.13, cutoff: 1400, partials: [[1, 1, 0.5], [2, 0.1, 0.25]] }),
+  // a touch of glass, still soft
+  glass: () => ding({ pitch: 659.25, rise: 0.008, seconds: 1.8, peak: 0.11, cutoff: 3000, partials: [[1, 1, 0.45], [2.76, 0.07, 0.14]] }),
+  // short and wooden
+  marimba: () => ding({ pitch: 440, rise: 0.006, seconds: 1.1, peak: 0.14, cutoff: 1800, partials: [[1, 1, 0.22], [3.93, 0.1, 0.04]] }),
+  // swells in gently, almost a hum
+  hush: () => ding({ pitch: 440, rise: 0.09, seconds: 2.2, peak: 0.11, cutoff: 1600, wet: 0.45, partials: [[1, 1, 0.55], [1.003, 0.6, 0.55]] }),
 };
 
 function write(file, make) {
-  seed = 7;
   const { out, peak, cutoff } = make();
   muffle(out, cutoff);
   const tail = Math.round(RATE * 0.12);

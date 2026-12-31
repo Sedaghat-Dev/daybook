@@ -7,6 +7,10 @@ use windows::Win32::Storage::EnhancedStorage::{
 };
 use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
 use windows::Win32::System::SystemInformation::GetLocalTime;
+use windows::core::PCWSTR;
+use windows::Data::Xml::Dom::XmlDocument;
+use windows::Win32::Media::Audio::{PlaySoundW, SND_MEMORY, SND_NODEFAULT, SND_SYNC};
+use windows::UI::Notifications::{NotificationSetting, ToastNotification, ToastNotificationManager};
 use windows::Win32::UI::Shell::PropertiesSystem::{IPropertyStore, SHGetPropertyStoreForWindow};
 use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, IPersistFile, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED};
 use windows::Win32::UI::Shell::{DefSubclassProc, IShellLinkW, SetCurrentProcessExplicitAppUserModelID, SetWindowSubclass, ShellLink};
@@ -118,5 +122,39 @@ pub fn start_with_windows(command: Option<String>) {
         None => {
             let _ = run.delete_value("Daybook");
         }
+    }
+}
+
+// false when Windows won't show it
+pub fn toast(xml: &str) -> bool {
+    let shown = || -> windows::core::Result<bool> {
+        let document = XmlDocument::new()?;
+        document.LoadXml(&HSTRING::from(xml))?;
+        let notifier = ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(APP_ID))?;
+        // an app Windows has not heard from yet has no setting to read
+        if notifier.Setting().is_ok_and(|setting| setting != NotificationSetting::Enabled) {
+            return Ok(false);
+        }
+        notifier.Show(&ToastNotification::CreateToastNotification(&document)?)?;
+        Ok(true)
+    };
+    shown().unwrap_or(false)
+}
+
+// plays a whole sound file and waits for its end
+pub fn play(sound: &[u8]) {
+    unsafe {
+        let _ = PlaySoundW(PCWSTR(sound.as_ptr().cast()), None, SND_MEMORY | SND_SYNC | SND_NODEFAULT);
+    }
+}
+
+// daybook: links open this copy of the app
+pub fn opens_links(exe: &std::path::Path) {
+    let classes = RegKey::predef(HKEY_CURRENT_USER);
+    let Ok((key, _)) = classes.create_subkey(r"Software\Classes\daybook") else { return };
+    let _ = key.set_value("", &"URL:daybook");
+    let _ = key.set_value("URL Protocol", &"");
+    if let Ok((command, _)) = key.create_subkey(r"shell\open\command") {
+        let _ = command.set_value("", &format!("\"{}\" \"%1\"", exe.display()));
     }
 }
