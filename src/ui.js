@@ -48,28 +48,37 @@ export function segmented(options, value, onPick) {
 export const field = (name, control) => h('label', { className: 'field' }, h('span', {}, name), control);
 
 // First click arms, second click deletes.
-export function remover(onConfirm) {
+export function remover(onConfirm, face = '×') {
   return h('button', {
-    type: 'button', className: 'quiet', textContent: '×', ariaLabel: t('delete'),
+    type: 'button', className: 'quiet', textContent: face, ariaLabel: t('delete'),
     onclick: (e) => {
       e.stopPropagation();
       const b = e.currentTarget;
       if (b.dataset.armed) return onConfirm();
       b.dataset.armed = '1';
       b.textContent = t('delete?');
-      setTimeout(() => { delete b.dataset.armed; b.textContent = '×'; }, 2500);
+      setTimeout(() => { delete b.dataset.armed; b.textContent = face; }, 2500);
     },
   });
 }
 
 // The pop-up. It grows from the clicked element; each theme animates it its own way.
-export function popup(title, body, { from, onClose, footer = true } = {}) {
+// `erase` adds a delete button, shown only while there is something to delete.
+export function popup(title, body, { from, onClose, footer = true, erase } = {}) {
+  const bin = erase ? remover(() => { erase.run(); close(); }, t('delete')) : null;
+  bin?.classList.add('erase');
   const box = h('dialog', { className: 'pop' },
     h('header', {}, h('h2', {}, title),
       h('button', { type: 'button', className: 'quiet', textContent: '×', ariaLabel: t('close'), onclick: () => close() })),
     body,
-    footer ? h('footer', {}, h('button', { type: 'button', className: 'solid', textContent: t('done'), onclick: () => close() })) : null);
+    footer ? h('footer', {}, bin, h('button', { type: 'button', className: 'solid', textContent: t('done'), onclick: () => close() })) : null);
   document.body.append(box);
+  if (bin) {
+    const look = () => { bin.hidden = !erase.has(); };
+    box.addEventListener('input', look);
+    box.addEventListener('click', look);
+    look();
+  }
   box.showModal();
   // without a text box to land in, focus the pop-up itself so no button starts out ringed
   if (!box.querySelector('[autofocus]')) { box.tabIndex = -1; box.focus(); }

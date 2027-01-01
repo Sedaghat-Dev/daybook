@@ -28,10 +28,10 @@
             android:icon="@mipmap/ic_launcher_graphite" android:roundIcon="@mipmap/ic_launcher_graphite" />
         <activity-alias android:name=".Open_clay" android:targetActivity=".MainActivity" android:exported="false"
             android:icon="@mipmap/ic_launcher_clay" android:roundIcon="@mipmap/ic_launcher_clay" />
-        <activity-alias android:name=".Open_slate" android:targetActivity=".MainActivity" android:exported="false"
-            android:icon="@mipmap/ic_launcher_slate" android:roundIcon="@mipmap/ic_launcher_slate" />
         <activity-alias android:name=".Open_walnut" android:targetActivity=".MainActivity" android:exported="false"
             android:icon="@mipmap/ic_launcher_walnut" android:roundIcon="@mipmap/ic_launcher_walnut" />
+        <activity-alias android:name=".Open_dusk" android:targetActivity=".MainActivity" android:exported="false"
+            android:icon="@mipmap/ic_launcher_dusk" android:roundIcon="@mipmap/ic_launcher_dusk" />
 
         <activity
             android:name=".Icon_linen"
@@ -100,8 +100,8 @@
             android:excludeFromRecents="true"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_slate"
-            android:roundIcon="@mipmap/ic_launcher_slate">
+            android:icon="@mipmap/ic_launcher_linen"
+            android:roundIcon="@mipmap/ic_launcher_linen">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -117,6 +117,21 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_walnut"
             android:roundIcon="@mipmap/ic_launcher_walnut">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".Icon_dusk"
+            android:theme="@style/SeeThrough"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_dusk"
+            android:roundIcon="@mipmap/ic_launcher_dusk">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

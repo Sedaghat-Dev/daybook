@@ -113,8 +113,8 @@ fn known(theme: &str) -> &'static str {
         "matcha" | "bloom" => "matcha",
         "graphite" => "graphite",
         "clay" => "clay",
-        "slate" => "slate",
         "walnut" => "walnut",
+        "dusk" => "dusk",
         _ => "linen",
     }
 }
@@ -128,8 +128,8 @@ fn background_color(theme: &str) -> Color {
         "matcha" => Color(0xd5, 0xdb, 0xc4, 255),
         "graphite" => Color(0x1b, 0x19, 0x17, 255),
         "clay" => Color(0xe3, 0xcd, 0xc0, 255),
-        "slate" => Color(0xcc, 0xd3, 0xd6, 255),
         "walnut" => Color(0x24, 0x1b, 0x16, 255),
+        "dusk" => Color(0x1a, 0x18, 0x28, 255),
         _ => Color(0xec, 0xe5, 0xd8, 255),
     }
 }
@@ -139,8 +139,8 @@ fn icon_bytes(theme: &str) -> &'static [u8] {
         "matcha" => include_bytes!("../../build/icon-matcha.ico"),
         "graphite" => include_bytes!("../../build/icon-graphite.ico"),
         "clay" => include_bytes!("../../build/icon-clay.ico"),
-        "slate" => include_bytes!("../../build/icon-slate.ico"),
         "walnut" => include_bytes!("../../build/icon-walnut.ico"),
+        "dusk" => include_bytes!("../../build/icon-dusk.ico"),
         _ => include_bytes!("../../build/icon-linen.ico"),
     }
 }

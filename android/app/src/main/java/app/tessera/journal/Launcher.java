@@ -21,7 +21,7 @@ public class Launcher extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        String theme = getSharedPreferences("shell", MODE_PRIVATE).getString("theme", "linen");
+        String theme = MainActivity.savedTheme(this);
         getWindow().setBackgroundDrawable(new ColorDrawable(MainActivity.color(theme)));
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {

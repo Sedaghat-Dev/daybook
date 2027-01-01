@@ -1,5 +1,5 @@
 import { t } from '../i18n.js';
-import { data, setDay } from '../store.js';
+import { clearDay, data, setDay } from '../store.js';
 import { ALL, label, nearestDay, todayKey } from '../dates.js';
 import { h, popup, panel, scaleColors, yearGrid } from '../ui.js';
 import { LEVELS, grade, hours } from '../sleepScore.js';
@@ -51,7 +51,9 @@ export function openNight(k, from, done) {
   });
   const mark = () => owl.setAttribute('aria-pressed', String(!!data.sleep[k]?.none));
   fields(); paint(); mark();
-  popup(label(k), h('div', { className: 'stack' }, times, owl, result, nightNote(k)), { from, onClose: done });
+  popup(label(k), h('div', { className: 'stack' }, times, owl, result, nightNote(k)), {
+    from, onClose: done, erase: { has: () => !!data.sleep[k], run: () => clearDay(data.sleep, k) },
+  });
 }
 
 function tonight(rerender) {

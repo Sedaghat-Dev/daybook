@@ -1,5 +1,5 @@
 import { t } from '../i18n.js';
-import { data, setDay } from '../store.js';
+import { clearDay, data, setDay } from '../store.js';
 import { ALL, label, nearestDay, todayKey } from '../dates.js';
 import { h, popup, panel, swatches, scaleColors, yearGrid } from '../ui.js';
 
@@ -21,7 +21,7 @@ export function openDay(k, from, done) {
       rows: 3, maxLength: 200, value: rec.note ?? '', placeholder: t('a line about the day'),
       ariaLabel: t('small note'), autofocus: true,
       oninput: (e) => setDay(data.year, k, { note: e.target.value }),
-    })), { from, onClose: done });
+    })), { from, onClose: done, erase: { has: () => !!data.year[k], run: () => clearDay(data.year, k) } });
 }
 
 // The panel beside the grid: today, and one button to fill it in.

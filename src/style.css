@@ -35,15 +35,6 @@
   --enter: settle .6s cubic-bezier(.3,1.25,.5,1);
   color-scheme: light;
 }
-/* river stone: cool, with days like flat pebbles */
-[data-theme="slate"] {
-  --bg: #ccd3d6; --card: #edf0ef; --text: #2f373b; --muted: #58646a; --line: #d3d9da; --empty: #dfe3e3;
-  --c0: #9f5f58; --c1: #9f5f58; --c2: #ae7161; --c3: #bd8269; --c4: #c49976; --c5: #cbb083;
-  --c6: #b2ac88; --c7: #99a78d; --c8: #859b93; --c9: #718f98; --c10: #718f98;
-  --r: 9px; --r2: 16px; --body: 'Jost', 'Vazirmatn', sans-serif; --head: 'Jost', 'Vazirmatn', sans-serif; --size: 16px; --tile: 999px;
-  --enter: slide .5s cubic-bezier(.2,.8,.3,1);
-  color-scheme: light;
-}
 /* dark walnut: warm wood, with days cut like leaves */
 [data-theme="walnut"] {
   --bg: #241b16; --card: #30251e; --text: #e4d6c3; --muted: #b39f8a; --line: #48392e; --empty: #3c2f26;
@@ -51,6 +42,16 @@
   --c6: #a49566; --c7: #8b9169; --c8: #798971; --c9: #678079; --c10: #678079;
   --r: 12px; --r2: 20px; --body: 'Newsreader', 'Vazirmatn', serif; --head: 'Newsreader', 'Vazirmatn', serif; --size: 16px; --tile: 50% 2px 50% 2px;
   --enter: unfold .7s cubic-bezier(.3,.7,.3,1);
+  color-scheme: dark;
+}
+
+/* dusk: indigo evening, with days as small dots */
+[data-theme="dusk"] {
+  --bg: #1a1828; --card: #252238; --text: #dfdbec; --muted: #a29dba; --line: #3a3655; --empty: #322e4a;
+  --c0: #9c5250; --c1: #9c5250; --c2: #a25e51; --c3: #a96a52; --c4: #ae7a57; --c5: #b38a5c;
+  --c6: #a09268; --c7: #8d9a73; --c8: #809587; --c9: #73909a; --c10: #73909a;
+  --r: 16px; --r2: 28px; --body: 'Jost', 'Vazirmatn', sans-serif; --head: 'Jost', 'Vazirmatn', sans-serif; --size: 16px; --tile: 50%;
+  --enter: lift .6s cubic-bezier(.25,.8,.35,1);
   color-scheme: dark;
 }
 
@@ -98,6 +99,12 @@ main { position: relative; }
 [data-theme="matcha"] .swatches { justify-content: space-between; }
 [data-theme="matcha"] .swatches.swatches > * { flex: 0 1 24px; min-width: 0; height: auto; aspect-ratio: 1; }
 [data-theme="matcha"] .legend .swatches.swatches > * { flex-basis: 17px; }
+
+/* dusk's days sit apart, like first stars */
+[data-theme="dusk"] { font-weight: 300; }
+[data-theme="dusk"] .yeargrid .cell { transform: scale(.74); }
+[data-theme="dusk"] .swatches { justify-content: space-between; }
+[data-theme="dusk"] .swatches.swatches > * { flex: 0 1 18px; min-width: 0; height: auto; aspect-ratio: 1; }
 .view { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 2px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -187,11 +194,6 @@ textarea { resize: none; }
 .swatches button[aria-pressed="true"] { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--text); }
 .preview i { height: 14px; }
 
-/* slate's days are flat stones: wide and low */
-[data-theme="slate"] { font-weight: 300; }
-[data-theme="slate"] .yeargrid .cell { margin-block: 19%; }
-[data-theme="slate"] .swatches > * { height: 13px; align-self: center; }
-
 .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .theme { padding: 12px 8px; background: var(--bg); color: var(--text); border: 1px solid var(--line);
   border-radius: var(--r2); font-family: var(--head); display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -228,6 +230,8 @@ textarea { resize: none; }
 .tip p { white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 
 .pop footer { display: flex; justify-content: flex-end; margin-top: 14px; }
+.pop footer .erase { margin-inline-end: auto; padding: 4px 10px; border-radius: var(--r); color: var(--muted); }
+.pop footer .erase[hidden] { display: none; }
 
 /* the spelling suggestion that floats over a word */
 .fix { position: fixed; inset: auto; margin: 0; padding: 4px 12px; cursor: pointer; white-space: nowrap;

@@ -9,7 +9,7 @@ import { applyReminder, remind } from '../reminder.js';
 import { pretty, timeFields } from '../timePicker.js';
 import { allow, canFinger, finger, setup } from '../lock.js';
 
-const THEMES = ['linen', 'matcha', 'graphite', 'clay', 'slate', 'walnut'];
+const THEMES = ['linen', 'matcha', 'graphite', 'clay', 'walnut', 'dusk'];
 
 // What Windows last said, so a redraw is complete at once instead of filling in a moment later.
 let linked = null;

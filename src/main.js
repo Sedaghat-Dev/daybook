@@ -83,6 +83,8 @@ function render() {
   hideTip();
   const before = drawn && glance(main);
   const was = drawn;
+  // slate is gone; a journal that still names it moves to linen
+  if (data.theme === 'slate') data.theme = 'linen';
   document.documentElement.dataset.theme = data.theme;
   document.documentElement.lang = data.lang;
   document.documentElement.dir = isRtl() ? 'rtl' : 'ltr';

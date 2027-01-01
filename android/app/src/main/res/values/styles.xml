@@ -38,11 +38,11 @@
     <style name="Splash.Clay" parent="AppTheme.NoActionBarLaunch">
         <item name="windowSplashScreenBackground">@color/icon_clay</item>
     </style>
-    <style name="Splash.Slate" parent="AppTheme.NoActionBarLaunch">
-        <item name="windowSplashScreenBackground">@color/icon_slate</item>
-    </style>
     <style name="Splash.Walnut" parent="AppTheme.NoActionBarLaunch">
         <item name="windowSplashScreenBackground">@color/icon_walnut</item>
+    </style>
+    <style name="Splash.Dusk" parent="AppTheme.NoActionBarLaunch">
+        <item name="windowSplashScreenBackground">@color/icon_dusk</item>
     </style>
     <!-- the home screen icons' go-between: no window of its own, no animation -->
     <style name="SeeThrough" parent="android:Theme.Translucent.NoTitleBar.Fullscreen">

@@ -91,6 +91,12 @@ export function absorb(incoming) {
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
+// Removes everything kept for a day.
+export function clearDay(table, date) {
+  delete table[date];
+  save();
+}
+
 // Writes a day's record, dropping it again once every value is cleared.
 export function setDay(table, date, patch) {
   const next = { ...table[date], ...patch };
