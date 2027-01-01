@@ -63,35 +63,40 @@ export function settings(view, rerender, base, own) {
       h('button', { className: 'quiet', textContent: '↑', ariaLabel: t('move {name} up', { name }), disabled: i === 0, onclick: () => move(list, i, -1) }),
       h('button', { className: 'quiet', textContent: '↓', ariaLabel: t('move {name} down', { name }), disabled: i === list.length - 1, onclick: () => move(list, i, 1) }))));
 
-  const block = (title, ...kids) => h('section', { className: 'block' }, h('h3', {}, title), ...kids);
+  const group = (label, ...kids) => h('section', { className: 'block' },
+    label ? h('h2', { className: 'grouplabel' }, label) : null, h('div', { className: 'card-set' }, ...kids));
+  const item = (title, note, control, ...under) => h('div', { className: 'item' },
+    h('div', { className: 'words' }, h('h3', {}, title), note ? h('p', { className: 'muted' }, note) : null),
+    control ? h('div', { className: 'control' }, control) : null,
+    ...under);
+  // a name and its value, lined up under the setting they belong to
+  const fact = (name, value) => h('div', { className: 'fact' }, h('span', {}, name), value);
 
   // the PC shows what the phone needs; the phone shows what it is linked to
-  const sync = h('div', { className: 'stack' });
-  if (!data.second) {
-    sync.append(h('p', { className: 'muted' }, t(isPC ? 'turn on to sync with your phone' : 'turn on to sync with your pc')));
-  } else if (isPC) {
+  const sync = h('div', { className: 'facts' });
+  if (data.second && isPC) {
     const show = (info) => sync.replaceChildren(
-      h('p', { className: 'muted' }, t('type these into daybook on your phone')),
-      h('p', { className: 'pairing' }, h('span', {}, t('address')), h('b', { dir: 'auto' }, info.addresses.join('  |  ') || t('no wi-fi found'))),
-      h('p', { className: 'pairing' }, h('span', {}, t('code')), h('b', { dir: 'ltr' }, info.code)));
+      fact(t('address'), h('b', { dir: 'auto' }, info.addresses.join('  |  ') || t('no wi-fi found'))),
+      fact(t('code'), h('b', { dir: 'ltr' }, info.code)));
     if (linked) show(linked);
     askLink().then((news) => { if (news) show(linked); });
-  } else {
-    sync.append(
-      h('p', { className: 'muted' }, peer() ? t('linked to {address}', { address: peer().address }) : t('not linked yet')),
-      h('button', { className: 'chip', textContent: t(peer() ? 'change' : 'link your pc'), onclick: () => pair(rerender) }));
+  } else if (data.second) {
+    sync.append(fact(peer() ? t('linked to {address}', { address: peer().address }) : t('not linked yet'),
+      h('button', { className: 'chip', textContent: t(peer() ? 'change' : 'link your pc'), onclick: () => pair(rerender) })));
   }
+  const syncNote = !data.second ? t(isPC ? 'turn on to sync with your phone' : 'turn on to sync with your pc')
+    : isPC ? t('type these into daybook on your phone') : null;
 
   // the two languages, and for Farsi a small button that turns the layout around
   const languages = () => {
     const row = segmented([['en', 'English'], ['fa', 'فارسی']], data.lang, (lang) => set({ lang }));
     if (data.lang === 'fa') {
       const name = t(data.rtl ? 'align to the left' : 'align to the right');
-      row.append(h('button', {
+      return [h('button', {
         type: 'button', className: 'chip align', ariaLabel: name, title: name, ariaPressed: String(!!data.rtl),
         innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M10 12h10M7 18h13"/></svg>',
         onclick: () => set({ rtl: !data.rtl }),
-      }));
+      }), row];
     }
     return row;
   };
@@ -121,25 +126,22 @@ export function settings(view, rerender, base, own) {
         if (on) pickTime();
       }
     });
-    if (data.reminder) {
-      choice.append(h('button', {
-        type: 'button', className: 'chip when', textContent: pretty(data.reminderTime),
-        ariaLabel: `${t('remind me at')} ${pretty(data.reminderTime)}`, onclick: pickTime,
-      }));
-    }
-    return block(t('evening reminder'), choice,
-      data.reminder ? null : h('p', { className: 'muted' }, t('one quiet note a day, at the time you choose')),
-      denied);
+    return Object.assign(item(t('evening reminder'), t('one quiet note a day, at the time you choose'), choice,
+      data.reminder ? h('div', { className: 'facts' }, fact(t('remind me at'), h('button', {
+        type: 'button', className: 'chip when', textContent: pretty(data.reminderTime), onclick: pickTime,
+      }))) : null,
+      denied), { className: 'item reminder' });
   };
 
   const sections = () => {
-    const kids = [h('p', { className: 'muted' }, t('untick to hide, arrows to reorder')), ...rows(base)];
+    const kids = [...rows(base)];
     if (own.length) kids.push(h('hr'), ...rows(own));
-    if (!matchMedia('(max-width: 640px)').matches) return block(t('sections'), ...kids);
+    const about = t('untick to hide, arrows to reorder');
+    if (!matchMedia('(max-width: 640px)').matches) return group(t('sections'), h('p', { className: 'muted lead' }, about), ...kids);
 
-    const body = h('div', { className: 'stack', hidden: !unfolded }, ...kids);
+    const body = h('div', { hidden: !unfolded }, ...kids);
     const head = h('button', {
-      type: 'button', className: 'fold', ariaExpanded: String(unfolded),
+      type: 'button', className: 'fold item', ariaExpanded: String(unfolded),
       onclick: () => {
         unfolded = !unfolded;
         head.setAttribute('aria-expanded', String(unfolded));
@@ -148,8 +150,8 @@ export function settings(view, rerender, base, own) {
         body.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
         body.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       },
-    }, h('span', {}, t('sections')), h('i', { ariaHidden: 'true' }));
-    return h('section', { className: 'block' }, h('h3', {}, head), body);
+    }, h('span', { className: 'words' }, h('h3', {}, t('sections')), h('p', { className: 'muted' }, about)), h('i', { ariaHidden: 'true' }));
+    return group(null, head, body);
   };
 
   // turning it on or off asks first, so nobody else can do either
@@ -162,28 +164,27 @@ export function settings(view, rerender, base, own) {
       if (await verify()) set({ lock: on });
       else back();
     });
-    return block(t('lock'), choice,
-      h('p', { className: 'muted' }, t(phone ? 'asks for your fingerprint or screen lock' : 'asks for windows hello')), refused);
+    return item(t('lock'), t(phone ? 'asks for your fingerprint or screen lock' : 'asks for windows hello'), choice, refused);
   };
 
   view.classList.add('settings');
   view.append(h('div', { className: 'columns' },
     h('div', { className: 'stack' },
-      block(t('theme'), h('div', { className: 'themes' }, THEMES.map((id) => h('button', {
-        className: 'theme', ariaPressed: String(data.theme === id), 'data-theme': id, onclick: (e) => spread(e, () => set({ theme: id })),
-      },
-      h('span', { className: 'sample' }, [1, 3, 5, 7, 9].map((i) => h('i', { style: `background:var(--c${i})` }))),
-      h('span', {}, t(id)))))),
-      // each language is named in itself, so it can be found from the other
-      block('language · زبان', languages()),
-      h('div', { className: 'duo' },
-        block(t('animations'), segmented([[false, t('full')], [true, t('calm')]], data.calm, (calm) => set({ calm })),
-          h('p', { className: 'muted' }, t(data.calm ? 'quiet and gentle, with soft fades' : 'springy, with things flowing into place'))),
-        guarded ? lockBlock() : null),
-      remind ? Object.assign(reminder(), { className: 'block reminder' }) : null),
+      group(t('appearance'),
+        h('div', { className: 'item wide' }, h('h3', {}, t('theme')), h('div', { className: 'themes' }, THEMES.map((id) => h('button', {
+          className: 'theme', ariaPressed: String(data.theme === id), 'data-theme': id, onclick: (e) => spread(e, () => set({ theme: id })),
+        },
+        h('span', { className: 'sample' }, [1, 3, 5, 7, 9].map((i) => h('i', { style: `background:var(--c${i})` }))),
+        h('span', {}, t(id)))))),
+        // each language is named in itself, so it can be found from the other
+        item('language · زبان', null, languages()),
+        item(t('animations'), t(data.calm ? 'quiet and gentle, with soft fades' : 'springy, with things flowing into place'),
+          segmented([[false, t('full')], [true, t('calm')]], data.calm, (calm) => set({ calm })))),
+      Object.assign(group(t('devices'), item(t('second device'), syncNote,
+        segmented([[false, t('off')], [true, t('on')]], data.second, (second) => set({ second })), data.second ? sync : null)), { className: 'block devices' })),
     h('div', { className: 'stack' },
-      block(t('second device'), segmented([[false, t('off')], [true, t('on')]], data.second, (second) => set({ second })), sync),
-      sections())),
+      group(t('privacy and reminders'), guarded ? lockBlock() : null, remind ? reminder() : null),
+      Object.assign(sections(), { className: 'block sections' }))),
   h('p', { className: 'notice' },
     h('span', {
       ariaHidden: 'true',

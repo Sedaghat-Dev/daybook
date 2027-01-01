@@ -387,24 +387,19 @@ input:not(:placeholder-shown), textarea:not(:placeholder-shown), .card p, .card 
 /* settings fits the window, so it shows no scroll bar; a small window can still be wheeled */
 :root[data-redraw] * { transition: none !important; }
 .view.settings { scrollbar-width: none; }
-.view.settings .block { padding-bottom: 2px; }
 .view.settings > .notice { padding-top: 4px; }
 .notice svg { width: 13px; height: 13px; margin-inline-end: 6px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
 /* one column on the phone: titles in full ink, what explains them smaller and fainter */
 @media (max-width: 640px) {
-  .view.settings h3 { color: var(--text); font-size: 1.15em; }
-  .view.settings p.muted { font-size: .82em; line-height: 1.6; opacity: .72; }
   /* the disclaimer is a quiet card of its own, the lock beside the words */
   .view.settings > .notice { display: flex; gap: 10px; align-items: flex-start; flex: none; margin-top: auto; padding: 14px 16px;
     border-radius: var(--r); background: var(--bg); color: var(--muted); text-align: start; font-size: .8em; line-height: 1.65; opacity: 1; }
   .notice svg { width: 16px; height: 16px; margin: 2px 0 0; flex: none; }
   .notice > span:first-child { display: contents; }
-  .fold { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 6px 0; font: inherit; color: inherit; }
   .fold i { width: 8px; height: 8px; margin-inline-end: 8px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s; }
   .fold[aria-expanded="true"] i { transform: translateY(3px) rotate(225deg); }
 }
-.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .years { display: inline-flex; align-items: center; gap: 4px; font-family: var(--head); color: var(--muted); }
 .years button:disabled { opacity: .25; }
 #head header .years { margin-inline-start: auto; font-size: .95em; }
@@ -415,6 +410,48 @@ input:not(:placeholder-shown), textarea:not(:placeholder-shown), .card p, .card 
 .lockscreen::backdrop { background: var(--bg); }
 .lockscreen .logo { width: 72px; height: 72px; }
 .lockscreen .logo svg { width: 100%; height: 100%; }
+/* settings: a quiet label, a bordered group, and one row to a setting */
+.view.settings .columns { gap: 18px; }
+.view.settings .stack { gap: 12px; }
+.view.settings .block { gap: 6px; padding: 0; }
+.grouplabel { font-size: .78em; font-weight: 400; letter-spacing: .08em; color: var(--muted); padding-inline-start: 14px; }
+[lang="fa"] .grouplabel { letter-spacing: 0; }
+.card-set { border: 1px solid var(--line); border-radius: var(--r); }
+.card-set > * + * { border-top: 1px solid var(--line); }
+.card-set > [hidden] + * { border-top: 0; }
+.view.settings .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 8px 14px; }
+.view.settings .item.wide { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.view.settings .item > .facts, .view.settings .item > p { grid-column: 1 / -1; }
+.view.settings h3 { font-size: 1em; color: var(--text); }
+.view.settings p.muted { font-size: .8em; line-height: 1.45; opacity: .8; }
+.view.settings .control { display: flex; align-items: center; gap: 6px; }
+/* off and on, full and calm: two halves of one pill, the same width everywhere */
+.view.settings .control .chips { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; min-width: 136px; padding: 2px; border: 1px solid var(--line); border-radius: var(--r); }
+.view.settings .control .chips .chip { margin: 0; padding: 3px 10px; border-color: transparent; white-space: nowrap; }
+.view.settings .control .chip.align { margin: 0; }
+.facts { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.fact { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: .9em; }
+.fact > span { color: var(--muted); }
+.fact b { font-weight: 400; font-family: var(--head); user-select: text; }
+.view.settings .lead { padding: 6px 14px; }
+.view.settings .row { padding: 1px 9px; border-radius: 0; }
+.view.settings .row .check { padding: 2px 5px; }
+.view.settings .row .quiet { height: 24px; }
+.view.settings .card-set hr { margin: 0 14px; }
+.fold { width: 100%; font: inherit; color: inherit; text-align: start; }
+.fold i { width: 8px; height: 8px; margin-inline-end: 4px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s; }
+.fold[aria-expanded="true"] i { transform: translateY(3px) rotate(225deg); }
+@media (max-width: 640px) {
+  /* one column, with the two groups you change most before the linking */
+  .view.settings .columns { gap: 14px; }
+  .view.settings .columns > .stack { display: contents; }
+  .view.settings .block.devices { order: 1; }
+  .view.settings .block.sections { order: 2; }
+  .view.settings .item { padding: 12px 14px; }
+  .view.settings .control .chips .chip { padding: 6px 10px; }
+  .view.settings .row { padding: 4px 9px; }
+  .view.settings .row .quiet { height: 32px; }
+}
 .chip.when { margin-inline-start: auto; font-variant-numeric: lining-nums tabular-nums; }
 .solo .timefield { pointer-events: none; }
 .solo .timefield[aria-expanded="true"] { border-color: var(--line); box-shadow: none; }

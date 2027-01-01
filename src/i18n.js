@@ -146,6 +146,9 @@ const FA = {
   'your journal is saved only on this computer, with a spare copy in your documents folder, not in an online database or account. if both are deleted, everything is permanently lost.':
     'نوشته‌هایت فقط روی همین کامپیوتر ذخیره می‌شود، با یک نسخهٔ یدک در پوشهٔ Documents، نه در پایگاه دادهٔ آنلاین یا حساب کاربری. اگر هر دو پاک شوند، همه‌چیز برای همیشه از بین می‌رود.',
 
+  // groups in settings
+  appearance: 'ظاهر', 'privacy and reminders': 'حریم خصوصی و یادآوری', devices: 'دستگاه‌ها',
+
   // window
   minimize: 'کوچک کردن', 'maximize or restore': 'بزرگ کردن یا بازگرداندن',
 };
