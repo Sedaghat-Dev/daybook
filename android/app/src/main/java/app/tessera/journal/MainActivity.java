@@ -1,5 +1,6 @@
 package app.tessera.journal;
 
+import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.ColorDrawable;
@@ -105,6 +106,27 @@ public class MainActivity extends BridgeActivity {
         WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         bars.setAppearanceLightNavigationBars(!theme.equals("graphite") && !theme.equals("walnut"));
         hideStatusBar();
+        dressRecents(theme, color);
+    }
+
+    // the icon over the app in the list of open apps follows the theme at once
+    @SuppressWarnings("deprecation")
+    private void dressRecents(String theme, int color) {
+        int icon;
+        switch (theme) {
+            case "matcha": icon = R.mipmap.ic_launcher_matcha; break;
+            case "graphite": icon = R.mipmap.ic_launcher_graphite; break;
+            case "clay": icon = R.mipmap.ic_launcher_clay; break;
+            case "slate": icon = R.mipmap.ic_launcher_slate; break;
+            case "walnut": icon = R.mipmap.ic_launcher_walnut; break;
+            default: icon = R.mipmap.ic_launcher_linen;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setTaskDescription(new ActivityManager.TaskDescription.Builder()
+                .setLabel(getString(R.string.app_name)).setIcon(icon).setPrimaryColor(color).build());
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            setTaskDescription(new ActivityManager.TaskDescription(getString(R.string.app_name), icon, color));
+        }
     }
 
     private void hideStatusBar() {
