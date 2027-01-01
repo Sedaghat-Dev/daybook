@@ -74,16 +74,28 @@ public class MainActivity extends BridgeActivity {
         applyTheme(theme);
     }
 
+    // each theme's background
+    static int color(String theme) {
+        switch (theme) {
+            case "matcha": return 0xFFD5DBC4;
+            case "graphite": return 0xFF1B1917;
+            case "clay": return 0xFFE3CDC0;
+            case "slate": return 0xFFCCD3D6;
+            case "walnut": return 0xFF241B16;
+            default: return 0xFFECE5D8;
+        }
+    }
+
     private void applyTheme(String theme) {
-        int color;
+        int color = color(theme);
         int splash;
         switch (theme) {
-            case "matcha": color = 0xFFD5DBC4; splash = R.style.Splash_Matcha; break;
-            case "graphite": color = 0xFF1B1917; splash = R.style.Splash_Graphite; break;
-            case "clay": color = 0xFFE3CDC0; splash = R.style.Splash_Clay; break;
-            case "slate": color = 0xFFCCD3D6; splash = R.style.Splash_Slate; break;
-            case "walnut": color = 0xFF241B16; splash = R.style.Splash_Walnut; break;
-            default: color = 0xFFECE5D8; splash = R.style.Splash_Linen;
+            case "matcha": splash = R.style.Splash_Matcha; break;
+            case "graphite": splash = R.style.Splash_Graphite; break;
+            case "clay": splash = R.style.Splash_Clay; break;
+            case "slate": splash = R.style.Splash_Slate; break;
+            case "walnut": splash = R.style.Splash_Walnut; break;
+            default: splash = R.style.Splash_Linen;
         }
         getWindow().setBackgroundDrawable(new ColorDrawable(color));
         // the web view is white until the page has drawn
