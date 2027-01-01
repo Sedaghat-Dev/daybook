@@ -383,6 +383,14 @@ input:not(:placeholder-shown), textarea:not(:placeholder-shown), .card p, .card 
 
 /* search over the writing; [hidden] must win over the lists' own display */
 .view [hidden] { display: none; }
+
+/* settings fits the window, so it shows no scroll bar; a small window can still be wheeled */
+.view.settings { scrollbar-width: none; }
+.view.settings .block { padding-bottom: 2px; }
+.view.settings > .notice { padding-top: 6px; }
+.chip.when { margin-inline-start: auto; font-variant-numeric: lining-nums tabular-nums; }
+.solo .timefield { pointer-events: none; }
+.solo .timefield[aria-expanded="true"] { border-color: var(--line); box-shadow: none; }
 .searchbar { flex: none; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; min-height: 42px;
   border: 1px solid transparent; border-radius: 21px; background: var(--hover); transition: border-color .2s, background-color .2s; }
 .searchbar:focus-within { background: transparent; border-color: var(--muted); }

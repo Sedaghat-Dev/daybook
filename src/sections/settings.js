@@ -1,12 +1,12 @@
 // Theme, which sections show and in what order, the second device, and motion.
 import { t } from '../i18n.js';
 import { data, save } from '../store.js';
-import { h, segmented } from '../ui.js';
+import { h, popup, segmented } from '../ui.js';
 import { isPC, pair, peer } from '../sync.js';
 import { spread } from '../motion.js';
 import { phone } from '../phone.js';
 import { applyReminder, remind } from '../reminder.js';
-import { timeFields } from '../timePicker.js';
+import { pretty, timeFields } from '../timePicker.js';
 
 const THEMES = ['linen', 'matcha', 'graphite', 'clay', 'slate', 'walnut'];
 
@@ -71,27 +71,43 @@ export function settings(view, rerender, base, own) {
     return row;
   };
 
+  // the time is chosen in a pop-up, so the page never grows
+  const pickTime = () => {
+    const wheels = timeFields([{
+      name: 'remind me at', value: data.reminderTime, start: '21:00',
+      onPick: (time) => { data.reminderTime = time; save(); applyReminder(); },
+    }]);
+    wheels.classList.add('solo');
+    popup(t('evening reminder'), wheels, { onClose: rerender });
+    wheels.querySelector('.timefield').click(); // opens its wheels, now that they are on screen
+  };
+
   const reminder = () => {
     const denied = h('p', { className: 'muted', hidden: true }, t(phone ? 'allow notifications for daybook in your phone’s settings' : 'notifications are turned off in windows settings, so this can’t show'));
     if (!phone && data.reminder) window.shell.reminderAllowed?.().then((allowed) => { denied.hidden = allowed; });
-    return block(t('evening reminder'),
-      segmented([[false, t('off')], [true, t('on')]], data.reminder, async (on) => {
-        // Android asks first; Windows has its own switch in its settings
-        if (on && phone && !(await phone.allowNotifications()).granted) {
-          denied.hidden = false;
-          return view.querySelector('.reminder .chip').click();
-        }
-        if (on !== data.reminder) set({ reminder: on });
-      }),
-      data.reminder
-        ? timeFields([{
-          name: 'remind me at', value: data.reminderTime, start: '21:00',
-          onPick: (time) => { data.reminderTime = time; save(); applyReminder(); },
-        }])
-        : h('p', { className: 'muted' }, t('one quiet note a day, at the time you choose')),
+    const choice = segmented([[false, t('off')], [true, t('on')]], data.reminder, async (on) => {
+      // Android asks first; Windows has its own switch in its settings
+      if (on && phone && !(await phone.allowNotifications()).granted) {
+        denied.hidden = false;
+        return view.querySelector('.reminder .chip').click();
+      }
+      if (on !== data.reminder) {
+        set({ reminder: on });
+        if (on) pickTime();
+      }
+    });
+    if (data.reminder) {
+      choice.append(h('button', {
+        type: 'button', className: 'chip when', textContent: pretty(data.reminderTime),
+        ariaLabel: `${t('remind me at')} ${pretty(data.reminderTime)}`, onclick: pickTime,
+      }));
+    }
+    return block(t('evening reminder'), choice,
+      data.reminder ? null : h('p', { className: 'muted' }, t('one quiet note a day, at the time you choose')),
       denied);
   };
 
+  view.classList.add('settings');
   view.append(h('div', { className: 'columns' },
     h('div', { className: 'stack' },
       block(t('theme'), h('div', { className: 'themes' }, THEMES.map((id) => h('button', {
