@@ -22,8 +22,8 @@ public class Reminder extends BroadcastReceiver {
 
     static final String PREFS = "reminder";
     private static final String REMIND = "app.tessera.journal.REMIND";
-    // Android keeps a channel's first sound for good, so a new sound needs a new name here
-    private static final String CHANNEL = "evening-pond";
+    // Android keeps a channel's first sound and importance for good, so changing either needs a new name
+    private static final String CHANNEL = "evening-felt";
 
     static File folder(Context context) {
         File folder = new File(context.getFilesDir(), "reminder");
@@ -66,9 +66,9 @@ public class Reminder extends BroadcastReceiver {
         if (!saved.getBoolean("on", false)) return;
         NotificationManager notes = context.getSystemService(NotificationManager.class);
 
-        // the default importance: it sounds once and waits in the tray, without popping over anything
+        // high importance: it shows itself at the top of the screen for a moment, with its one chime
         NotificationChannel channel = new NotificationChannel(CHANNEL, saved.getString("channel", "evening reminder"),
-            NotificationManager.IMPORTANCE_DEFAULT);
+            NotificationManager.IMPORTANCE_HIGH);
         channel.setSound(Uri.parse("android.resource://" + context.getPackageName() + "/" + R.raw.daybook_chime),
             new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_NOTIFICATION)
@@ -76,6 +76,7 @@ public class Reminder extends BroadcastReceiver {
                 .build());
         notes.deleteNotificationChannel("evening");
         notes.deleteNotificationChannel("evening-kalimba");
+        notes.deleteNotificationChannel("evening-pond");
         notes.createNotificationChannel(channel);
 
         // a different line each day

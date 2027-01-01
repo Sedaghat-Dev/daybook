@@ -20,6 +20,10 @@ const askLink = () => window.shell.syncInfo().then((info) => {
 });
 if (isPC && data.second) askLink();
 
+// On the phone the list of sections is folded away until asked for, and folds again on leaving.
+let unfolded = false;
+export const fold = () => { unfolded = false; };
+
 // Base sections in the saved order; ones not yet listed keep their place at the end.
 export function ordered(base) {
   const at = (id) => { const i = data.order.indexOf(id); return i < 0 ? base.length : i; };
@@ -127,6 +131,26 @@ export function settings(view, rerender, base, own) {
       denied);
   };
 
+  const sections = () => {
+    const kids = [h('p', { className: 'muted' }, t('untick to hide, arrows to reorder')), ...rows(base)];
+    if (own.length) kids.push(h('hr'), ...rows(own));
+    if (!matchMedia('(max-width: 640px)').matches) return block(t('sections'), ...kids);
+
+    const body = h('div', { className: 'stack', hidden: !unfolded }, ...kids);
+    const head = h('button', {
+      type: 'button', className: 'fold', ariaExpanded: String(unfolded),
+      onclick: () => {
+        unfolded = !unfolded;
+        head.setAttribute('aria-expanded', String(unfolded));
+        body.hidden = !unfolded;
+        if (!unfolded) return;
+        body.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
+        body.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      },
+    }, h('span', {}, t('sections')), h('i', { ariaHidden: 'true' }));
+    return h('section', { className: 'block' }, h('h3', {}, head), body);
+  };
+
   view.classList.add('settings');
   view.append(h('div', { className: 'columns' },
     h('div', { className: 'stack' },
@@ -142,10 +166,14 @@ export function settings(view, rerender, base, own) {
       remind ? Object.assign(reminder(), { className: 'block reminder' }) : null),
     h('div', { className: 'stack' },
       block(t('second device'), segmented([[false, t('off')], [true, t('on')]], data.second, (second) => set({ second })), sync),
-      block(t('sections'), h('p', { className: 'muted' }, t('untick to hide, arrows to reorder')),
-        rows(base), own.length ? [h('hr'), rows(own)] : null))),
-  h('p', { className: 'notice' }, t(isPC
-    ? 'your journal is saved only in app files on this computer, not in an online database or account. if those files are deleted, everything is permanently lost, and reinstalling won’t bring it back.'
-    : 'your journal is saved only in app files on this phone, not in an online database or account. if you delete the app, everything is permanently lost, and reinstalling won’t bring it back.')));
+      sections())),
+  h('p', { className: 'notice' },
+    h('span', {
+      ariaHidden: 'true',
+      innerHTML: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    }),
+    h('span', {}, t(isPC
+      ? 'your journal is saved only in app files on this computer, not in an online database or account. if those files are deleted, everything is permanently lost, and reinstalling won’t bring it back.'
+      : 'your journal is saved only in app files on this phone, not in an online database or account. if you delete the app, everything is permanently lost, and reinstalling won’t bring it back.'))));
   return {};
 }

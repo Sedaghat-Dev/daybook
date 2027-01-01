@@ -30,7 +30,7 @@ import { year } from './sections/year.js';
 import { journal, moments, shelf } from './sections/writing.js';
 import { sleep } from './sections/sleep.js';
 import { lab, customSection } from './sections/custom.js';
-import { settings, ordered } from './sections/settings.js';
+import { settings, ordered, fold } from './sections/settings.js';
 
 const BASE = [
   ['year', 'year', year],
@@ -48,7 +48,10 @@ const head = document.getElementById('head');
 const narrow = matchMedia('(max-width: 640px)');
 
 function go(id) {
-  if (id !== current) clearSearch();
+  if (id !== current) {
+    clearSearch();
+    fold();
+  }
   current = id;
   render();
   enter(main, side, strip);

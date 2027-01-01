@@ -389,6 +389,21 @@ input:not(:placeholder-shown), textarea:not(:placeholder-shown), .card p, .card 
 .view.settings { scrollbar-width: none; }
 .view.settings .block { padding-bottom: 2px; }
 .view.settings > .notice { padding-top: 6px; }
+.notice svg { width: 13px; height: 13px; margin-inline-end: 6px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+/* one column on the phone: titles in full ink, what explains them smaller and fainter */
+@media (max-width: 640px) {
+  .view.settings h3 { color: var(--text); font-size: 1.15em; }
+  .view.settings p.muted { font-size: .82em; line-height: 1.6; opacity: .72; }
+  /* the disclaimer is a quiet card of its own, the lock beside the words */
+  .view.settings > .notice { display: flex; gap: 10px; align-items: flex-start; flex: none; margin-top: auto; padding: 14px 16px;
+    border-radius: var(--r); background: var(--bg); color: var(--muted); text-align: start; font-size: .8em; line-height: 1.65; opacity: 1; }
+  .notice svg { width: 16px; height: 16px; margin: 2px 0 0; flex: none; }
+  .notice > span:first-child { display: contents; }
+  .fold { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 6px 0; font: inherit; color: inherit; }
+  .fold i { width: 8px; height: 8px; margin-inline-end: 8px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s; }
+  .fold[aria-expanded="true"] i { transform: translateY(3px) rotate(225deg); }
+}
 .chip.when { margin-inline-start: auto; font-variant-numeric: lining-nums tabular-nums; }
 .solo .timefield { pointer-events: none; }
 .solo .timefield[aria-expanded="true"] { border-color: var(--line); box-shadow: none; }
