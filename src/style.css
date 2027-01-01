@@ -407,6 +407,14 @@ input:not(:placeholder-shown), textarea:not(:placeholder-shown), .card p, .card 
   background: var(--bg); color: var(--text); flex-direction: column; align-items: center; justify-content: center; gap: 28px; }
 .lockscreen[open] { display: flex; }
 .lockscreen > * { align-self: center; }
+.lockbox { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(260px, 80vw); }
+.lockbox .logo { margin-bottom: 8px; }
+.codeform { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 100%; }
+.codeform > .chips, .codeform > .solid { align-self: center; }
+.codefields { display: flex; flex-direction: column; gap: 10px; }
+.code { width: 100%; font: inherit; text-align: center; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: var(--r); padding: 8px 12px; }
+.lockbox p:empty, .codeform p:empty { display: none; }
+.forgot { font-size: .85em; color: var(--muted); }
 .lockscreen::backdrop { background: var(--bg); }
 .lockscreen .logo { width: 72px; height: 72px; }
 .lockscreen .logo svg { width: 100%; height: 100%; }

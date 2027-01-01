@@ -105,9 +105,54 @@ public class ShellPlugin extends Plugin {
         answer(call, getContext().getSystemService(KeyguardManager.class).isDeviceSecure());
     }
 
-    // the phone's own fingerprint, face or screen lock; the app keeps no password
+    @PluginMethod
+    public void fingerprintAvailable(PluginCall call) {
+        boolean ok = false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            BiometricManager finger = getContext().getSystemService(BiometricManager.class);
+            ok = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? finger.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                : finger.canAuthenticate()) == BiometricManager.BIOMETRIC_SUCCESS;
+        }
+        answer(call, ok);
+    }
+
+    // a fingerprint alone, with a way back to Daybook's own PIN
+    private void fingerprint(PluginCall call) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            answer(call, false);
+            return;
+        }
+        getActivity().runOnUiThread(() -> {
+            BiometricPrompt.Builder prompt = new BiometricPrompt.Builder(getActivity())
+                .setTitle(call.getString("title", "Daybook"))
+                .setNegativeButton(call.getString("cancel", "cancel"), getActivity().getMainExecutor(), (dialog, which) -> answer(call, false));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) prompt.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG);
+            prompt.build().authenticate(new CancellationSignal(), getActivity().getMainExecutor(), heard(call));
+        });
+    }
+
+    private BiometricPrompt.AuthenticationCallback heard(PluginCall call) {
+        return new BiometricPrompt.AuthenticationCallback() {
+            @Override
+            public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                answer(call, true);
+            }
+
+            @Override
+            public void onAuthenticationError(int code, CharSequence message) {
+                answer(call, false);
+            }
+        };
+    }
+
+    // a fingerprint for the lock, or (for a forgotten PIN) whatever already opens the phone
     @PluginMethod
     public void unlock(PluginCall call) {
+        if (call.getBoolean("finger", false)) {
+            fingerprint(call);
+            return;
+        }
         KeyguardManager guard = getContext().getSystemService(KeyguardManager.class);
         // with no screen lock left there is nothing to ask, and the journal must not be shut for good
         if (!guard.isDeviceSecure()) {
@@ -123,17 +168,7 @@ public class ShellPlugin extends Plugin {
             .setTitle(title)
             .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL)
             .build()
-            .authenticate(new CancellationSignal(), getActivity().getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
-                @Override
-                public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
-                    answer(call, true);
-                }
-
-                @Override
-                public void onAuthenticationError(int code, CharSequence message) {
-                    answer(call, false);
-                }
-            }));
+            .authenticate(new CancellationSignal(), getActivity().getMainExecutor(), heard(call)));
     }
 
     @ActivityCallback

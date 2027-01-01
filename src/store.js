@@ -8,7 +8,7 @@ const empty = () => ({
   lang: 'en',    // 'en' or 'fa'
   rtl: false,     // lay Farsi out from the right
   calm: false,
-  lock: false,            // ask who it is before showing anything
+  lock: false,            // or the PIN or password that opens it (see lock.js)
   reminder: false,        // the evening reminder
   reminderTime: '21:00',
   start: 'year',

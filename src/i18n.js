@@ -138,9 +138,19 @@ const FA = {
   '{passed} of {total} days of {year} have passed': '{passed} روز از {total} روز سال {year} گذشته است',
 
   // the lock
+  'a PIN or password of its own': 'رمز عددی یا گذرواژهٔ خودش', PIN: 'رمز عددی', password: 'گذرواژه', 'PIN or password': 'رمز یا گذرواژه',
+  set: 'تعیین', 'set a PIN or password': 'رمز یا گذرواژه بگذار', 'type it again': 'دوباره بنویس', save: 'ذخیره',
+  '4 to 8 digits': '۴ تا ۸ رقم', 'at least 4 characters': 'دست‌کم ۴ نویسه', 'the two don’t match': 'دو تا یکی نیستند',
+  'that’s not it': 'درست نیست', 'too many tries. wait half a minute': 'تلاش زیاد بود. نیم دقیقه صبر کن', 'forgot it?': 'فراموشش کردی؟',
+  'forgot it? your phone’s screen lock lets you set a new one': 'اگر فراموشش کنی، با قفل صفحهٔ گوشی می‌توانی تازه‌اش کنی',
+  'forgot it? windows hello lets you set a new one': 'اگر فراموشش کنی، با Windows Hello می‌توانی تازه‌اش کنی',
+  'without a screen lock on this phone, a forgotten one can’t be reset': 'این گوشی قفل صفحه ندارد، پس رمز فراموش‌شده برنمی‌گردد',
+  'without windows hello on this computer, a forgotten one can’t be reset': 'این کامپیوتر Windows Hello ندارد، پس رمز فراموش‌شده برنمی‌گردد',
+  fingerprint: 'اثر انگشت', add: 'افزودن', remove: 'برداشتن', 'use fingerprint': 'با اثر انگشت',
+  'add a fingerprint in your phone’s settings first': 'اول در تنظیمات گوشی اثر انگشت ثبت کن',
+  'use PIN': 'با رمز عددی', 'use password': 'با گذرواژه',
   lock: 'قفل', unlock: 'باز کردن قفل', 'unlock daybook': 'باز کردن Daybook',
-  'asks for your fingerprint or screen lock': 'اثر انگشت یا قفل صفحه را می‌پرسد',
-  'asks for windows hello': 'Windows Hello را می‌پرسد',
+
   'set a screen lock on your phone first': 'اول برای گوشی قفل صفحه بگذار',
   'set up windows hello first': 'اول Windows Hello را راه بینداز',
   'your journal is saved only on this computer, with a spare copy in your documents folder, not in an online database or account. if both are deleted, everything is permanently lost.':

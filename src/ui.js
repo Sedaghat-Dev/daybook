@@ -63,12 +63,12 @@ export function remover(onConfirm) {
 }
 
 // The pop-up. It grows from the clicked element; each theme animates it its own way.
-export function popup(title, body, { from, onClose } = {}) {
+export function popup(title, body, { from, onClose, footer = true } = {}) {
   const box = h('dialog', { className: 'pop' },
     h('header', {}, h('h2', {}, title),
       h('button', { type: 'button', className: 'quiet', textContent: '×', ariaLabel: t('close'), onclick: () => close() })),
     body,
-    h('footer', {}, h('button', { type: 'button', className: 'solid', textContent: t('done'), onclick: () => close() })));
+    footer ? h('footer', {}, h('button', { type: 'button', className: 'solid', textContent: t('done'), onclick: () => close() })) : null);
   document.body.append(box);
   box.showModal();
   // without a text box to land in, focus the pop-up itself so no button starts out ringed

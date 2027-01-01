@@ -26,7 +26,7 @@ import { enter, glance, changed } from './motion.js';
 import { status, syncNow, watchSync } from './sync.js';
 import { h, hideTip, yearSwitch } from './ui.js';
 import { showYear, thisYear } from './dates.js';
-import { guarded, lock, locked } from './lock.js';
+import { lock, locked, onLockChange } from './lock.js';
 import { ribbon } from './ribbon.js';
 import { year } from './sections/year.js';
 import { journal, moments, shelf } from './sections/writing.js';
@@ -176,11 +176,12 @@ watchSync({
 });
 // the first section arrives as the opening fades away
 const open = () => intro(() => enter(main, side, strip, true));
-if (data.lock && guarded) lock(open);
+onLockChange(render);
+if (data.lock) lock(open);
 else open();
 // leaving it locks it again
 document.addEventListener('visibilitychange', () => {
-  if (data.lock && guarded) lock(render, document.visibilityState === 'hidden');
+  if (data.lock) lock(render, document.visibilityState === 'hidden');
 });
 // roll "today" over when the app is left open past midnight
 let day = new Date().toDateString();

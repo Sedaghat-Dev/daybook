@@ -7,7 +7,7 @@ import { spread } from '../motion.js';
 import { phone } from '../phone.js';
 import { applyReminder, remind } from '../reminder.js';
 import { pretty, timeFields } from '../timePicker.js';
-import { canLock, guarded, verify } from '../lock.js';
+import { allow, canFinger, finger, setup } from '../lock.js';
 
 const THEMES = ['linen', 'matcha', 'graphite', 'clay', 'slate', 'walnut'];
 
@@ -154,17 +154,31 @@ export function settings(view, rerender, base, own) {
     return group(null, head, body);
   };
 
-  // turning it on or off asks first, so nobody else can do either
+  // anything about the lock asks for the current one first, so nobody else can change it
   const lockBlock = () => {
-    const refused = h('p', { className: 'muted', hidden: true }, t(phone ? 'set a screen lock on your phone first' : 'set up windows hello first'));
     const choice = segmented([[false, t('off')], [true, t('on')]], !!data.lock, async (on) => {
       if (on === !!data.lock) return;
-      const back = () => [...choice.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === Number(!!data.lock))));
-      if (on && !(await canLock())) { refused.hidden = false; return back(); }
-      if (await verify()) set({ lock: on });
-      else back();
+      if (on) setup();
+      else if (await allow()) set({ lock: false });
+      else rerender();
     });
-    return item(t('lock'), t(phone ? 'asks for your fingerprint or screen lock' : 'asks for windows hello'), choice, refused);
+    const change = (name, label, then) => fact(name, h('button', {
+      type: 'button', className: 'chip', textContent: label, onclick: async () => { if (await allow()) then(); },
+    }));
+    const refused = h('p', { className: 'muted', hidden: true }, t('add a fingerprint in your phone’s settings first'));
+    const own = typeof data.lock === 'object';
+    const print = own && data.lock.finger;
+    return item(t('lock'), t('a PIN or password of its own'), choice, !data.lock ? null : h('div', { className: 'facts' },
+      own ? change(t(data.lock.kind === 'pin' ? 'PIN' : 'password'), t('change'), setup) : change(t('PIN or password'), t('set'), setup),
+      own && phone ? fact(t('fingerprint'), h('button', {
+        type: 'button', className: 'chip', textContent: t(print ? 'remove' : 'add'),
+        onclick: async () => {
+          if (print) return set({ lock: { ...data.lock, finger: false } });
+          if (!(await canFinger())) { refused.hidden = false; return; }
+          if (await allow() && await finger()) set({ lock: { ...data.lock, finger: true } });
+        },
+      })) : null,
+      refused));
   };
 
   view.classList.add('settings');
@@ -183,7 +197,7 @@ export function settings(view, rerender, base, own) {
       Object.assign(group(t('devices'), item(t('second device'), syncNote,
         segmented([[false, t('off')], [true, t('on')]], data.second, (second) => set({ second })), data.second ? sync : null)), { className: 'block devices' })),
     h('div', { className: 'stack' },
-      group(t('privacy and reminders'), guarded ? lockBlock() : null, remind ? reminder() : null),
+      group(t('privacy and reminders'), lockBlock(), remind ? reminder() : null),
       Object.assign(sections(), { className: 'block sections' }))),
   h('p', { className: 'notice' },
     h('span', {
