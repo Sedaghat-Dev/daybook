@@ -19,6 +19,20 @@
 
         </activity>
 
+        <!-- Samsung shows the icon of whatever started the app in its list of open apps: one way in per theme -->
+        <activity-alias android:name=".Open_linen" android:targetActivity=".MainActivity" android:exported="false"
+            android:icon="@mipmap/ic_launcher_linen" android:roundIcon="@mipmap/ic_launcher_linen" />
+        <activity-alias android:name=".Open_matcha" android:targetActivity=".MainActivity" android:exported="false"
+            android:icon="@mipmap/ic_launcher_matcha" android:roundIcon="@mipmap/ic_launcher_matcha" />
+        <activity-alias android:name=".Open_graphite" android:targetActivity=".MainActivity" android:exported="false"
+            android:icon="@mipmap/ic_launcher_graphite" android:roundIcon="@mipmap/ic_launcher_graphite" />
+        <activity-alias android:name=".Open_clay" android:targetActivity=".MainActivity" android:exported="false"
+            android:icon="@mipmap/ic_launcher_clay" android:roundIcon="@mipmap/ic_launcher_clay" />
+        <activity-alias android:name=".Open_slate" android:targetActivity=".MainActivity" android:exported="false"
+            android:icon="@mipmap/ic_launcher_slate" android:roundIcon="@mipmap/ic_launcher_slate" />
+        <activity-alias android:name=".Open_walnut" android:targetActivity=".MainActivity" android:exported="false"
+            android:icon="@mipmap/ic_launcher_walnut" android:roundIcon="@mipmap/ic_launcher_walnut" />
+
         <activity
             android:name=".Icon_linen"
             android:theme="@style/SeeThrough"

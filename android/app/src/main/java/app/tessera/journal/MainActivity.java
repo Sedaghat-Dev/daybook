@@ -2,6 +2,8 @@ package app.tessera.journal;
 
 import android.app.ActivityManager;
 import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
@@ -64,6 +66,12 @@ public class MainActivity extends BridgeActivity {
         if (packages.getComponentEnabledSetting(icon) != state) {
             packages.setComponentEnabledSetting(icon, state, PackageManager.DONT_KILL_APP);
         }
+    }
+
+    // the way into the app that carries the theme's icon
+    static Intent entry(Context context) {
+        String theme = context.getSharedPreferences("shell", MODE_PRIVATE).getString("theme", "linen");
+        return new Intent().setClassName(context, context.getPackageName() + ".Open_" + theme);
     }
 
     private String savedTheme() {

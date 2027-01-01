@@ -87,7 +87,7 @@ public class Reminder extends BroadcastReceiver {
         Bitmap card = BitmapFactory.decodeFile(new File(folder(context), day % count + ".png").getPath());
 
         PendingIntent open = PendingIntent.getActivity(context, 0,
-            new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            MainActivity.entry(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE);
 
         // the line is the whole note; Android already names the app and draws its mark above it

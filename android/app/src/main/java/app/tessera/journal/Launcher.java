@@ -48,7 +48,7 @@ public class Launcher extends Activity {
     private void open() {
         if (opened || isFinishing()) return;
         opened = true;
-        startActivity(new Intent(this, MainActivity.class)
+        startActivity(MainActivity.entry(this)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
         overridePendingTransition(0, 0);
         // in case the app was already in front and this is never covered
