@@ -24,6 +24,7 @@ struct State {
     settings: Mutex<Value>, // { code, enabled }
     server: Mutex<Option<sync::Server>>,
     shortcut_theme: Mutex<String>,
+    wanted_theme: Mutex<&'static str>,
     reminding: Mutex<()>,
     // a folder in Documents for a spare copy, which outlives the app and its data
     mirror: OnceLock<PathBuf>,
@@ -159,20 +160,64 @@ fn dress(window: &WebviewWindow, state: &State, theme: &str) {
     let _ = window.set_background_color(Some(background_color(theme)));
 }
 
-// The Start menu takes its icon from a shortcut, which is rewritten to match the theme.
-fn apply_shortcut(state: &State, theme: &str) {
-    let folder = std::env::var_os("SHORTCUT_DIR").map(PathBuf::from).or_else(|| {
-        let start = std::env::var_os("APPDATA")?;
-        (!state.testing).then(|| PathBuf::from(start).join(r"Microsoft\Windows\Start Menu\Programs"))
-    });
-    let (Some(folder), Ok(target)) = (folder, std::env::current_exe()) else { return };
+fn links_in(folder: &Path) -> Vec<PathBuf> {
+    fs::read_dir(folder)
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| Some(entry.ok()?.path()))
+        .filter(|path| path.extension().is_some_and(|end| end.eq_ignore_ascii_case("lnk")))
+        .collect()
+}
+
+// The Start menu and the taskbar take their icon from shortcuts, not from the window, so every
+// shortcut to this app is rewritten to match the theme: the Start menu's, pins, and the desktop's.
+fn dress_shortcuts(state: &State) {
+    // one at a time, and always to the theme chosen last
     let mut written = state.shortcut_theme.lock().unwrap();
+    let theme = *state.wanted_theme.lock().unwrap();
     if *written == theme {
         return;
     }
-    if windows_bits::shortcut(&folder.join("Daybook.lnk"), &target, &icon_file(state, theme)).is_ok() {
-        *written = theme.to_string();
+    let test_folder = std::env::var_os("SHORTCUT_DIR").map(PathBuf::from);
+    let roaming = std::env::var_os("APPDATA").map(PathBuf::from).filter(|_| !state.testing);
+    let start = test_folder.or_else(|| Some(roaming.as_ref()?.join(r"Microsoft\Windows\Start Menu\Programs")));
+    let (Some(start), Ok(target)) = (start, std::env::current_exe()) else { return };
+    let mut folders = vec![start.clone()];
+    if let Some(roaming) = &roaming {
+        let pinned = roaming.join(r"Microsoft\Internet Explorer\Quick Launch\User Pinned");
+        folders.push(pinned.join("TaskBar"));
+        let implicit = fs::read_dir(pinned.join("ImplicitAppShortcuts")).into_iter().flatten();
+        folders.extend(implicit.filter_map(|entry| Some(entry.ok()?.path())));
+        if let Some(home) = std::env::var_os("USERPROFILE") {
+            folders.push(PathBuf::from(home).join("Desktop"));
+        }
     }
+    let icon = icon_file(state, theme);
+    let own = start.join("Daybook.lnk");
+    let mut changed = Vec::new();
+    // the Start menu's is made if it is missing, and repointed if the app has moved
+    if !matches!(windows_bits::restyle(&own, &target, &icon), Ok(Some(_))) {
+        if windows_bits::shortcut(&own, &target, &icon).is_err() {
+            return;
+        }
+        changed.push(own.clone());
+    }
+    for link in folders.iter().flat_map(|folder| links_in(folder)) {
+        if matches!(windows_bits::restyle(&link, &target, &icon), Ok(Some(true))) {
+            changed.push(link);
+        }
+    }
+    if !changed.is_empty() && !state.testing {
+        windows_bits::redraw_icons(&changed);
+    }
+    *written = theme.to_string();
+}
+
+// off the window's thread, since it touches several files
+fn apply_shortcuts(app: &AppHandle, theme: &'static str) {
+    *app.state::<State>().wanted_theme.lock().unwrap() = theme;
+    let app = app.clone();
+    std::thread::spawn(move || dress_shortcuts(&app.state::<State>()));
 }
 
 fn open_window(app: &AppHandle) {
@@ -206,7 +251,6 @@ fn open_window(app: &AppHandle) {
     builder = builder.additional_browser_args(&args);
     let Ok(window) = builder.build() else { return };
     if let Ok(handle) = window.hwnd() {
-        windows_bits::window_identity(handle.0 as _);
         let raw = handle.0 as usize;
         let _ = window.run_on_main_thread(move || windows_bits::ignore_menu_key(raw));
     }
@@ -290,7 +334,7 @@ fn theme(app: AppHandle, name: String) {
     if let Some(window) = app.get_webview_window("main") {
         dress(&window, &state, theme);
     }
-    apply_shortcut(&state, theme);
+    apply_shortcuts(&app, theme);
 }
 
 #[tauri::command]
@@ -410,6 +454,7 @@ fn main() {
         settings: Mutex::new(settings),
         server: Mutex::new(None),
         shortcut_theme: Mutex::new(String::new()),
+        wanted_theme: Mutex::new("linen"),
         reminding: Mutex::new(()),
         mirror: OnceLock::new(),
     };
@@ -446,7 +491,7 @@ fn main() {
             }
             // the window first, so nothing else holds up seeing it
             open_window(app);
-            apply_shortcut(&state, saved_theme(&state));
+            apply_shortcuts(app, saved_theme(&state));
             apply_sync(app);
             Ok(())
         })
@@ -499,5 +544,26 @@ mod tests {
         }
         write_journal(&dir, Some(&mirror), WRITTEN).unwrap();
         assert_eq!(copies(&mirror).len(), COPIES);
+    }
+}
+
+#[cfg(test)]
+mod shortcut_tests {
+    use super::windows_bits::{restyle, shortcut};
+    use std::fs;
+
+    #[test]
+    fn only_our_own_shortcuts_change_icon() {
+        let folder = std::env::temp_dir().join(format!("daybook-test-links-{}", std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        let (exe, other) = (std::env::current_exe().unwrap(), folder.join("other.exe"));
+        fs::write(&other, "").unwrap();
+        let (old, new) = (folder.join("old.ico"), folder.join("new.ico"));
+        let link = folder.join("Daybook.lnk");
+        shortcut(&link, &exe, &old).unwrap();
+        assert_eq!(restyle(&link, &other, &new).unwrap(), None);
+        assert_eq!(restyle(&link, &exe, &new).unwrap(), Some(true));
+        assert_eq!(restyle(&link, &exe, &new).unwrap(), Some(false));
+        let _ = fs::remove_dir_all(folder);
     }
 }

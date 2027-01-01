@@ -1,9 +1,10 @@
 // The few things Tauri has no call for: the taskbar icon, the Start menu shortcut, startup.
+use std::os::windows::process::CommandExt;
 use std::path::Path;
 use windows::core::{w, Interface, HSTRING};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::Storage::EnhancedStorage::{
-    PKEY_AppUserModel_ID, PKEY_AppUserModel_RelaunchCommand, PKEY_AppUserModel_RelaunchDisplayNameResource,
+    PKEY_AppUserModel_ID,
 };
 use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
 use windows::Win32::System::SystemInformation::GetLocalTime;
@@ -14,34 +15,24 @@ use windows_future::IAsyncOperation;
 use windows::Data::Xml::Dom::XmlDocument;
 use windows::Win32::Media::Audio::{PlaySoundW, SND_MEMORY, SND_NODEFAULT, SND_SYNC};
 use windows::UI::Notifications::{NotificationSetting, ToastNotification, ToastNotificationManager, ToastNotifier};
-use windows::Win32::UI::Shell::PropertiesSystem::{IPropertyStore, SHGetPropertyStoreForWindow};
-use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, IPersistFile, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED};
-use windows::Win32::UI::Shell::{DefSubclassProc, IShellLinkW, SetCurrentProcessExplicitAppUserModelID, SetWindowSubclass, ShellLink};
+use windows::Win32::UI::Shell::PropertiesSystem::IPropertyStore;
+use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, IPersistFile, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, STGM_READWRITE};
+use windows::Win32::UI::Shell::{
+    DefSubclassProc, IShellLinkW, SetCurrentProcessExplicitAppUserModelID, SetWindowSubclass, ShellLink,
+    SHChangeNotify, SHCNE_ASSOCCHANGED, SHCNE_UPDATEITEM, SHCNF_FLUSH, SHCNF_IDLIST, SHCNF_PATHW,
+};
 use windows::Win32::UI::WindowsAndMessaging::{
     GetSystemMetrics, LoadImageW, MessageBoxW, SendMessageW, MB_ICONINFORMATION, MB_OK, SC_KEYMENU, WM_SYSCOMMAND, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_LOADFROMFILE, SM_CXICON, SM_CXSMICON, WM_SETICON,
 };
 use winreg::{enums::HKEY_CURRENT_USER, RegKey};
 
-// the name Windows knows the app and its Start menu shortcut by
+// The one name Windows knows the app, its window and its shortcuts by. They have to agree, or the
+// window opens as a second taskbar button beside the pinned one, with an icon of its own.
 const APP_ID: &str = "app.tessera.journal";
 
 pub fn app_identity() {
     unsafe {
         let _ = SetCurrentProcessExplicitAppUserModelID(&HSTRING::from(APP_ID));
-    }
-}
-
-// A window sharing the shortcut's id gets the shortcut's saved icon on the taskbar, which Windows
-// does not redraw. Under its own id the taskbar follows the window's icon, live. The relaunch
-// details make pinning it work.
-pub fn window_identity(window: *mut core::ffi::c_void) {
-    let Ok(exe) = std::env::current_exe() else { return };
-    unsafe {
-        let Ok(store) = SHGetPropertyStoreForWindow::<IPropertyStore>(HWND(window as _)) else { return };
-        let command = format!("\"{}\"", exe.display());
-        let _ = store.SetValue(&PKEY_AppUserModel_RelaunchCommand, &PROPVARIANT::from(command.as_str()));
-        let _ = store.SetValue(&PKEY_AppUserModel_RelaunchDisplayNameResource, &PROPVARIANT::from("Daybook"));
-        let _ = store.SetValue(&PKEY_AppUserModel_ID, &PROPVARIANT::from(format!("{APP_ID}.window").as_str()));
     }
 }
 
@@ -166,6 +157,53 @@ pub fn play(sound: &[u8]) {
     unsafe {
         let _ = PlaySoundW(PCWSTR(sound.as_ptr().cast()), None, SND_MEMORY | SND_SYNC | SND_NODEFAULT);
     }
+}
+
+// Points an existing shortcut to this app at the theme's icon, leaving the rest of it alone.
+// None when the shortcut is somebody else's; true when its icon was a different one.
+pub fn restyle(link: &Path, target: &Path, icon: &Path) -> windows::core::Result<Option<bool>> {
+    let same = |wide: &[u16], path: &Path| {
+        let end = wide.iter().position(|&c| c == 0).unwrap_or(wide.len());
+        String::from_utf16_lossy(&wide[..end]).to_lowercase() == path.to_string_lossy().to_lowercase()
+    };
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let shell: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
+        let file: IPersistFile = shell.cast()?;
+        file.Load(&HSTRING::from(link.as_os_str()), STGM_READWRITE)?;
+        let mut path = [0u16; 1024];
+        shell.GetPath(&mut path, std::ptr::null_mut(), 0)?;
+        if !same(&path, target) {
+            return Ok(None);
+        }
+        let mut old = [0u16; 1024];
+        let mut index = 0;
+        shell.GetIconLocation(&mut old, &mut index)?;
+        shell.SetIconLocation(&HSTRING::from(icon.as_os_str()), 0)?;
+        // a pin made by an earlier version carries the window's old name
+        let properties: IPropertyStore = shell.cast()?;
+        properties.SetValue(&PKEY_AppUserModel_ID, &PROPVARIANT::from(APP_ID))?;
+        properties.Commit()?;
+        file.Save(&HSTRING::from(link.as_os_str()), true)?;
+        Ok(Some(!same(&old, icon)))
+    }
+}
+
+// Windows keeps drawing the icon it remembers until it is told to look again.
+pub fn redraw_icons(links: &[std::path::PathBuf]) {
+    unsafe {
+        for link in links {
+            let wide = HSTRING::from(link.as_os_str());
+            SHChangeNotify(SHCNE_UPDATEITEM, SHCNF_PATHW | SHCNF_FLUSH, Some(wide.as_ptr().cast()), None);
+        }
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST | SHCNF_FLUSH, None, None);
+    }
+    // what actually gets a pinned taskbar button to redraw
+    let system = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
+    let _ = std::process::Command::new(Path::new(&system).join("System32\\ie4uinit.exe"))
+        .arg("-show")
+        .creation_flags(0x0800_0000) // no console window
+        .spawn();
 }
 
 // daybook: links open this copy of the app
