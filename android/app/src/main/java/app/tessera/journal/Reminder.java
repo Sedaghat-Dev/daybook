@@ -11,8 +11,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
-import android.graphics.drawable.Drawable;
 import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
@@ -86,33 +84,18 @@ public class Reminder extends BroadcastReceiver {
         String line = saved.getString("line" + day % count, "how was today?");
         Bitmap card = BitmapFactory.decodeFile(new File(folder(context), day % count + ".png").getPath());
 
-        String theme = saved.getString("theme", "linen");
-        int icon = theme.equals("graphite") ? R.mipmap.ic_launcher_graphite
-            : theme.equals("matcha") ? R.mipmap.ic_launcher_matcha : R.mipmap.ic_launcher_linen;
         PendingIntent open = PendingIntent.getActivity(context, 0,
             new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE);
 
+        // the line is the whole note; Android already names the app and draws its mark above it
         Notification.Builder note = new Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_daybook)
             .setColor(saved.getInt("accent", 0xFFC68462))
-            .setContentTitle("daybook")
-            .setContentText(line)
-            .setLargeIcon(bitmap(context, icon))
+            .setContentTitle(line)
             .setContentIntent(open)
             .setAutoCancel(true);
-        if (card != null) {
-            note.setStyle(new Notification.BigPictureStyle().bigPicture(card).bigLargeIcon((Bitmap) null).setSummaryText(line));
-        }
+        if (card != null) note.setStyle(new Notification.BigPictureStyle().bigPicture(card));
         notes.notify(1, note.build());
-    }
-
-    // the launcher icon is drawn in layers, so it has to be painted into a picture
-    private static Bitmap bitmap(Context context, int id) {
-        Drawable drawable = context.getDrawable(id);
-        Bitmap picture = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888);
-        drawable.setBounds(0, 0, 192, 192);
-        drawable.draw(new Canvas(picture));
-        return picture;
     }
 }

@@ -118,6 +118,11 @@ const FA = {
   'the page is waiting, no rush': 'صفحه منتظرت است، عجله‌ای نیست',
   'one thing worth keeping from today?': 'یک چیزِ ماندنی از امروز؟',
   'a quiet minute for your day': 'یک دقیقهٔ آرام برای امروزت',
+  'what made you pause today?': 'امروز چه چیزی تو را به فکر برد؟',
+  'a small moment, before sleep': 'یک لحظهٔ کوچک، پیش از خواب',
+  'how did the day feel?': 'امروز چه حالی داشت؟',
+  'set the day down gently': 'روز را آرام زمین بگذار',
+  'anything you’d like to remember?': 'چیزی هست که بخواهی به یاد بماند؟',
 
   // window
   minimize: 'کوچک کردن', 'maximize or restore': 'بزرگ کردن یا بازگرداندن',

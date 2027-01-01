@@ -26,7 +26,8 @@
   color-scheme: dark;
 }
 
-* { box-sizing: border-box; margin: 0; }
+/* no blue flash over what a finger touches */
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 :root, [data-theme] { --hover: color-mix(in srgb, var(--text) 8%, transparent); --selected: color-mix(in srgb, var(--text) 14%, transparent); }
 [hidden] { display: none !important; }
 html, body, #app { height: 100%; }
@@ -222,6 +223,9 @@ input:not(:placeholder-shown), textarea:not(:placeholder-shown), .card p, .card 
 [dir="rtl"] .card strong { padding-inline-end: 30px; }
 /* Persian letters join up, so they can't be spaced apart */
 [lang="fa"] .intro-button { letter-spacing: 0; }
+/* in Farsi the titles stand out in full ink, and the explanations step back */
+[lang="fa"] .view h3 { color: var(--text); }
+[lang="fa"] .view p.muted, [lang="fa"] .view > .notice { font-size: .8em; line-height: 1.75; opacity: .75; }
 
 /* the window has no system title bar: the top row and the name drag it */
 #top { display: flex; align-items: center; gap: 12px; flex: none; min-height: 24px; }

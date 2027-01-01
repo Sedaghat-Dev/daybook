@@ -10,30 +10,35 @@ const LINES = [
   'the page is waiting, no rush',
   'one thing worth keeping from today?',
   'a quiet minute for your day',
+  'what made you pause today?',
+  'a small moment, before sleep',
+  'how did the day feel?',
+  'set the day down gently',
+  'anything you’d like to remember?',
 ];
 
-// the nine squares of the logo, by the rating color of each
-const MARK = [0, 3, 5, 3, 5, 7, 5, 7, 9];
-
+// Only the words, with room around them, and the year's five colors as small dots beneath.
 function card(line, color) {
   const canvas = Object.assign(document.createElement('canvas'), { width: 1024, height: 512 });
   const g = canvas.getContext('2d');
-  const box = (x, y, size, radius, fill) => { g.fillStyle = fill; g.beginPath(); g.roundRect(x, y, size, size, radius); g.fill(); };
   g.fillStyle = color('--card');
   g.fillRect(0, 0, 1024, 512);
-
-  MARK.forEach((c, i) => box(467 + (i % 3) * 32, 70 + Math.floor(i / 3) * 32, 26, 7, color(`--c${c}`)));
 
   const family = isFarsi() ? '"Vazirmatn"' : '"EB Garamond"';
   g.direction = isFarsi() ? 'rtl' : 'ltr'; // by the words, whatever the layout
   g.textAlign = 'center';
+  g.textBaseline = 'middle';
   g.fillStyle = color('--text');
-  let size = 62;
-  do { g.font = `${size}px ${family}, serif`; size -= 2; } while (g.measureText(line).width > 900);
-  g.fillText(line, 512, 288);
+  let size = isFarsi() ? 52 : 60;
+  do { g.font = `${size}px ${family}, serif`; size -= 2; } while (g.measureText(line).width > 860);
+  g.fillText(line, 512, 236);
 
-  // the year's five colors, as a quiet thread along the bottom
-  [1, 3, 5, 7, 9].forEach((c, i) => box(512 - 5 * 22 + i * 44 + 4, 400, 36, 10, color(`--c${c}`)));
+  [1, 3, 5, 7, 9].forEach((c, i) => {
+    g.fillStyle = color(`--c${c}`);
+    g.beginPath();
+    g.arc(512 + (i - 2) * 30, 336, 6, 0, 2 * Math.PI);
+    g.fill();
+  });
   return canvas.toDataURL('image/png').split(',')[1];
 }
 

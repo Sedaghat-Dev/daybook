@@ -99,7 +99,9 @@ pub fn show(dir: &Path) {
         return;
     }
     // a different line each day
-    let day: usize = windows_bits::today().bytes().filter(u8::is_ascii_digit).map(|digit| (digit - b'0') as usize).sum();
+    let today = windows_bits::today(); // yyyy-mm-dd
+    let number = |from: usize| today.get(from..from + 2).and_then(|n| n.parse().ok()).unwrap_or(0_usize);
+    let day = number(5) * 31 + number(8);
     let pick = day % lines.len();
     let card = home.join(format!("card-{pick}.png")).display().to_string().replace('\\', "/").replace(' ', "%20");
     let toast = format!(
