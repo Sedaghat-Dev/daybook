@@ -1,6 +1,6 @@
 # Daybook
 
-A calm journal for every day of 2027, for Windows and Android.
+A calm journal for every day, starting with 2027, for Windows and Android.
 
 A year in colors, a journal, sleep, a shelf, good moments and your own custom sections, in six themes and in English or Farsi, with search and an optional evening reminder. Everything stays on your device, with daily backups and optional sync between PC and phone over your home network.
 

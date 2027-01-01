@@ -110,3 +110,19 @@ pub fn content(d: &Value) -> Value {
     }
     Value::Object(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // the same cases as test/merge.test.mjs, so the two copies of the merge stay alike
+    #[test]
+    fn merges_as_the_pages_do() {
+        let cases: Value = serde_json::from_str(include_str!("../../test/merge-cases.json")).unwrap();
+        for case in cases.as_array().unwrap() {
+            let (mut mine, mut theirs) = (case["mine"].clone(), case["theirs"].clone());
+            merge(&mut mine, &mut theirs);
+            assert_eq!(content(&mine), case["want"], "{}", case["name"]);
+        }
+    }
+}

@@ -61,7 +61,7 @@ function tonight(rerender) {
   return panel({
     line: grade(rec) !== null ? describe(rec)
       : t(before ? 'your first night is january 1' : 'not logged yet'),
-    action: t(before ? 'log january 1' : rec ? 'edit today' : 'log today'),
+    action: t(before ? 'log january 1' : todayKey() > ALL.at(-1) ? 'log december 31' : rec ? 'edit today' : 'log today'),
     onclick: (el) => openNight(k, el, rerender),
     note: t('best is in bed by 10 pm and up at 6 am'),
     colors: COLORS,

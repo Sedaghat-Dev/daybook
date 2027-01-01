@@ -1,7 +1,7 @@
 // Journal, good moments and shelf: collections of small written things.
 import { t } from '../i18n.js';
 import { data, save, uid } from '../store.js';
-import { nearestDay, short, ALL } from '../dates.js';
+import { FIRST, newDay, short, thisYear } from '../dates.js';
 import { h, popup, remover, segmented, field } from '../ui.js';
 import { searchable } from '../search.js';
 import { openNight } from './sleep.js';
@@ -25,7 +25,7 @@ function keep(list, item, filled) {
 }
 
 const dateInput = (item, onChange) => h('input', {
-  type: 'date', value: item.date, min: ALL[0], max: ALL.at(-1), ariaLabel: t('date'),
+  type: 'date', value: item.date, min: `${FIRST}-01-01`, max: `${thisYear()}-12-31`, ariaLabel: t('date'),
   onchange: (e) => { if (e.target.value) { item.date = e.target.value; onChange(); } },
 });
 
@@ -56,7 +56,7 @@ function dated(list, { empty, className }) {
         remover(() => drop(list, item.id, rerender)))))
       : blank(empty, (el) => add(el));
     searchable(view, page, rerender, open);
-    function add(el) { edit({ id: uid(), date: nearestDay(), text: '' }, el); }
+    function add(el) { edit({ id: uid(), date: newDay(), text: '' }, el); }
     return { add, addLabel: '+' };
   };
 }

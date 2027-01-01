@@ -24,7 +24,9 @@ import { data } from './store.js';
 import { intro } from './intro.js';
 import { enter, glance, changed } from './motion.js';
 import { status, syncNow, watchSync } from './sync.js';
-import { h, hideTip } from './ui.js';
+import { h, hideTip, yearSwitch } from './ui.js';
+import { showYear, thisYear } from './dates.js';
+import { guarded, lock, locked } from './lock.js';
 import { ribbon } from './ribbon.js';
 import { year } from './sections/year.js';
 import { journal, moments, shelf } from './sections/writing.js';
@@ -92,6 +94,7 @@ function render() {
     phone?.setTheme({ name: data.theme });
   }
   applyReminder();
+  phone?.privacy({ on: !!data.lock });
   window.shell?.syncEnabled(data.second);
   syncDot.hidden = !data.second;
   if (!data.second) syncToast.textContent = '';
@@ -127,7 +130,8 @@ function render() {
   const scroll = main.querySelector('.view')?.scrollTop ?? 0;
   const view = h('div', { className: 'view' });
   const actions = draw(view, render, go);
-  const header = h('header', {}, h('h1', {}, name));
+  const yearly = id === 'year' || id === 'sleep' || data.sections.some((s) => s.id === id);
+  const header = h('header', {}, h('h1', {}, name), yearly ? yearSwitch(render) : null);
   const add = actions.add ? h('button', {
     className: `fab${actions.addLabel === '+' ? ' plus' : ''}`, textContent: actions.addLabel, ariaLabel: t(actions.addLabel === '+' ? 'add' : 'log today'),
     onclick: (e) => actions.add(e.currentTarget),
@@ -153,7 +157,7 @@ if (window.shell) {
 if (Capacitor.isNativePlatform()) {
   App.addListener('backButton', () => {
     const open = [...document.querySelectorAll('dialog')].at(-1);
-    if (open) open.dispatchEvent(new Event('cancel', { cancelable: true }));
+    if (open && !locked()) open.dispatchEvent(new Event('cancel', { cancelable: true }));
     else App.exitApp();
   });
 }
@@ -171,12 +175,21 @@ watchSync({
   onData: () => { if (!document.querySelector('dialog')) render(); },
 });
 // the first section arrives as the opening fades away
-intro(() => enter(main, side, strip, true));
+const open = () => intro(() => enter(main, side, strip, true));
+if (data.lock && guarded) lock(open);
+else open();
+// leaving it locks it again
+document.addEventListener('visibilitychange', () => {
+  if (data.lock && guarded) lock(render, document.visibilityState === 'hidden');
+});
 // roll "today" over when the app is left open past midnight
 let day = new Date().toDateString();
+let calendarYear = thisYear();
 setInterval(() => {
   if (day !== new Date().toDateString() && !document.querySelector('dialog')) {
     day = new Date().toDateString();
+    // a new year takes over by itself
+    if (calendarYear !== thisYear()) showYear(calendarYear = thisYear());
     render();
   }
 }, 60000);

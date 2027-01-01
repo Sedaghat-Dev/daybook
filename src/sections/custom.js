@@ -54,7 +54,7 @@ export const customSection = (section) => (view, rerender) => {
     const before = todayKey() < ALL[0];
     view.append(h('div', { className: 'yearpage' }, panel({
       line: table[k] ? details(section, table[k]).join(' · ') || t('logged') : t(before ? 'starts january 1' : 'not logged yet'),
-      action: t(before ? 'log january 1' : table[k] ? 'edit today' : 'log today'),
+      action: t(before ? 'log january 1' : todayKey() > ALL.at(-1) ? 'log december 31' : table[k] ? 'edit today' : 'log today'),
       onclick: (el) => openEntry(section, k, el, rerender),
       ...section.fields.includes('color') ? { colors: scaleColors(section.scale), ends: [t('rough'), t('great')] }
         : section.fields.includes('num') ? { colors: [0, .25, .5, .75, 1].map(shade), ends: [t('less'), t('more')] } : {},
@@ -71,6 +71,8 @@ export const customSection = (section) => (view, rerender) => {
           h('p', {}, summary(table[k]))))))
       : h('p', { className: 'empty' }, t('nothing logged yet. press “today” to start')));
   }
+  // a year that is over has no today to add
+  if (todayKey() > ALL.at(-1)) return {};
   return { add: (el) => openEntry(section, nearestDay(), el, rerender), addLabel: t('today') };
 };
 

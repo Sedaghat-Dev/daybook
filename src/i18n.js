@@ -23,7 +23,6 @@ const FA = {
   'nothing yet': 'هنوز چیزی نیست',
   'previous month': 'ماه قبل', 'next month': 'ماه بعد',
   'rating {n} of {total}': 'امتیاز {n} از {total}',
-  '{passed} of {total} days of 2027 have passed': '{passed} روز از {total} روز سال ۲۰۲۷ گذشته است',
 
   // sleep
   'night owl': 'شب‌زنده‌دار', restless: 'بی‌قرار', terrible: 'خیلی بد', fair: 'متوسط', good: 'خوب',
@@ -82,8 +81,6 @@ const FA = {
   change: 'تغییر', 'link your pc': 'وصل کردن کامپیوتر',
   sections: 'بخش‌ها', 'untick to hide, arrows to reorder': 'برای پنهان کردن تیک را بردار؛ با فلش‌ها جابه‌جا کن',
   'move {name} up': 'بردن {name} به بالا', 'move {name} down': 'بردن {name} به پایین',
-  'your journal is saved only in app files on this computer, not in an online database or account. if those files are deleted, everything is permanently lost, and reinstalling won’t bring it back.':
-    'نوشته‌هایت فقط در فایل‌های برنامه روی همین کامپیوتر ذخیره می‌شود، نه در پایگاه دادهٔ آنلاین یا حساب کاربری. اگر آن فایل‌ها پاک شوند، همه‌چیز برای همیشه از بین می‌رود و با نصب دوباره برنمی‌گردد.',
   'your journal is saved only in app files on this phone, not in an online database or account. if you delete the app, everything is permanently lost, and reinstalling won’t bring it back.':
     'نوشته‌هایت فقط در فایل‌های برنامه روی همین گوشی ذخیره می‌شود، نه در پایگاه دادهٔ آنلاین یا حساب کاربری. اگر برنامه را حذف کنی، همه‌چیز برای همیشه از بین می‌رود و با نصب دوباره برنمی‌گردد.',
 
@@ -122,6 +119,32 @@ const FA = {
   'how did the day feel?': 'امروز چه حالی داشت؟',
   'set the day down gently': 'روز را آرام زمین بگذار',
   'anything you’d like to remember?': 'چیزی هست که بخواهی به یاد بماند؟',
+
+  // ten more for the reminder
+  'what was the best part?': 'بهترین قسمت امروز چه بود؟',
+  'even one word counts': 'حتی یک کلمه هم کافی است',
+  'something small made today yours': 'چه چیز کوچکی امروز را مالِ تو کرد؟',
+  'before the lights go out': 'پیش از آن‌که چراغ‌ها خاموش شوند',
+  'what would you like to leave here?': 'چه چیزی را می‌خواهی این‌جا بگذاری؟',
+  'today happened once. keep a little': 'امروز فقط یک بار بود. کمی از آن را نگه دار',
+  'who was in your day?': 'امروز چه کسی کنارت بود؟',
+  'slow down for a line': 'برای یک خط، آرام‌تر',
+  'what color was today?': 'امروز چه رنگی بود؟',
+  'your page kept your place': 'صفحه جایت را نگه داشته است',
+
+  // another year
+  'open december 31': 'باز کردن ۳۱ دسامبر', 'log december 31': 'ثبت ۳۱ دسامبر',
+  'previous year': 'سال قبل', 'next year': 'سال بعد',
+  '{passed} of {total} days of {year} have passed': '{passed} روز از {total} روز سال {year} گذشته است',
+
+  // the lock
+  lock: 'قفل', unlock: 'باز کردن قفل', 'unlock daybook': 'باز کردن Daybook',
+  'asks for your fingerprint or screen lock': 'اثر انگشت یا قفل صفحه را می‌پرسد',
+  'asks for windows hello': 'Windows Hello را می‌پرسد',
+  'set a screen lock on your phone first': 'اول برای گوشی قفل صفحه بگذار',
+  'set up windows hello first': 'اول Windows Hello را راه بینداز',
+  'your journal is saved only on this computer, with a spare copy in your documents folder, not in an online database or account. if both are deleted, everything is permanently lost.':
+    'نوشته‌هایت فقط روی همین کامپیوتر ذخیره می‌شود، با یک نسخهٔ یدک در پوشهٔ Documents، نه در پایگاه دادهٔ آنلاین یا حساب کاربری. اگر هر دو پاک شوند، همه‌چیز برای همیشه از بین می‌رود.',
 
   // window
   minimize: 'کوچک کردن', 'maximize or restore': 'بزرگ کردن یا بازگرداندن',

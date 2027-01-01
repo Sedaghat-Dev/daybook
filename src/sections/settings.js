@@ -7,6 +7,7 @@ import { spread } from '../motion.js';
 import { phone } from '../phone.js';
 import { applyReminder, remind } from '../reminder.js';
 import { pretty, timeFields } from '../timePicker.js';
+import { canLock, guarded, verify } from '../lock.js';
 
 const THEMES = ['linen', 'matcha', 'graphite', 'clay', 'slate', 'walnut'];
 
@@ -151,6 +152,20 @@ export function settings(view, rerender, base, own) {
     return h('section', { className: 'block' }, h('h3', {}, head), body);
   };
 
+  // turning it on or off asks first, so nobody else can do either
+  const lockBlock = () => {
+    const refused = h('p', { className: 'muted', hidden: true }, t(phone ? 'set a screen lock on your phone first' : 'set up windows hello first'));
+    const choice = segmented([[false, t('off')], [true, t('on')]], !!data.lock, async (on) => {
+      if (on === !!data.lock) return;
+      const back = () => [...choice.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === Number(!!data.lock))));
+      if (on && !(await canLock())) { refused.hidden = false; return back(); }
+      if (await verify()) set({ lock: on });
+      else back();
+    });
+    return block(t('lock'), choice,
+      h('p', { className: 'muted' }, t(phone ? 'asks for your fingerprint or screen lock' : 'asks for windows hello')), refused);
+  };
+
   view.classList.add('settings');
   view.append(h('div', { className: 'columns' },
     h('div', { className: 'stack' },
@@ -161,8 +176,10 @@ export function settings(view, rerender, base, own) {
       h('span', {}, t(id)))))),
       // each language is named in itself, so it can be found from the other
       block('language · زبان', languages()),
-      block(t('animations'), segmented([[false, t('full')], [true, t('calm')]], data.calm, (calm) => set({ calm })),
-        h('p', { className: 'muted' }, t(data.calm ? 'quiet and gentle, with soft fades' : 'springy, with things flowing into place'))),
+      h('div', { className: 'duo' },
+        block(t('animations'), segmented([[false, t('full')], [true, t('calm')]], data.calm, (calm) => set({ calm })),
+          h('p', { className: 'muted' }, t(data.calm ? 'quiet and gentle, with soft fades' : 'springy, with things flowing into place'))),
+        guarded ? lockBlock() : null),
       remind ? Object.assign(reminder(), { className: 'block reminder' }) : null),
     h('div', { className: 'stack' },
       block(t('second device'), segmented([[false, t('off')], [true, t('on')]], data.second, (second) => set({ second })), sync),
@@ -173,7 +190,7 @@ export function settings(view, rerender, base, own) {
       innerHTML: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
     }),
     h('span', {}, t(isPC
-      ? 'your journal is saved only in app files on this computer, not in an online database or account. if those files are deleted, everything is permanently lost, and reinstalling won’t bring it back.'
+      ? 'your journal is saved only on this computer, with a spare copy in your documents folder, not in an online database or account. if both are deleted, everything is permanently lost.'
       : 'your journal is saved only in app files on this phone, not in an online database or account. if you delete the app, everything is permanently lost, and reinstalling won’t bring it back.'))));
   return {};
 }

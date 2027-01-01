@@ -1,5 +1,5 @@
 import { isFarsi, isRtl, locale, num, t } from './i18n.js';
-import { YEAR, daysIn, key, label, monthName, todayKey } from './dates.js';
+import { FIRST, YEAR, daysIn, key, label, monthName, showYear, thisYear, todayKey } from './dates.js';
 
 export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
@@ -172,6 +172,16 @@ function cell(k, { color, title, onDay }, today, text = '') {
     onblur: hideTip,
     onclick: (e) => { hideTip(); onDay(k, e.currentTarget); },
   });
+}
+
+// back and forth between years, once there is more than one
+export function yearSwitch(rerender) {
+  if (thisYear() === FIRST) return null;
+  const step = (n) => () => { showYear(YEAR + n); rerender(); };
+  return h('span', { className: 'years' },
+    h('button', { className: 'quiet', textContent: '‹', ariaLabel: t('previous year'), disabled: YEAR <= FIRST, onclick: step(-1) }),
+    h('span', {}, num(YEAR)),
+    h('button', { className: 'quiet', textContent: '›', ariaLabel: t('next year'), disabled: YEAR >= thisYear(), onclick: step(1) }));
 }
 
 let shownMonth = null;

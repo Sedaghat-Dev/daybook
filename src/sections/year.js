@@ -34,7 +34,7 @@ function welcome(rerender) {
     line: before ? t('2027 is almost here')
       : today > ALL.at(-1) ? t('that was your year')
         : t('day {n} of {total}', { n: ALL.indexOf(k) + 1, total: ALL.length }),
-    action: t(before ? 'open january 1' : rec ? 'edit today' : 'fill in today'),
+    action: t(before ? 'open january 1' : today > ALL.at(-1) ? 'open december 31' : rec ? 'edit today' : 'fill in today'),
     onclick: (el) => openDay(k, el, rerender),
     note: rec?.note,
     colors: COLORS,

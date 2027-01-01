@@ -13,10 +13,13 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: npm run build
+      - run: npm test
       - run: npx --yes @tauri-apps/cli@2 build
         env:
           # one self-contained file, with no runtime to install first
           RUSTFLAGS: -C target-feature=+crt-static
+      - name: Test saving and syncing
+        run: cargo test --release --manifest-path src-tauri/Cargo.toml
       - name: Name the installer
         shell: pwsh
         run: Copy-Item src-tauri/target/release/bundle/nsis/*-setup.exe Daybook-Setup.exe

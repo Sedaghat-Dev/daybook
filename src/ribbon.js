@@ -1,7 +1,7 @@
 // The top bar: the year as a ribbon, one sliver a day in that day's color. Tap or slide along it
 // to open a day.
 import { isRtl, t } from './i18n.js';
-import { ALL, label, todayKey } from './dates.js';
+import { ALL, YEAR, label, todayKey } from './dates.js';
 import { h } from './ui.js';
 import { dayColor, openDay } from './sections/year.js';
 
@@ -12,7 +12,7 @@ export function ribbon(el, rerender) {
   const stops = ALL.map((k, i) => `${dayColor(k) || (k <= today ? 'var(--line)' : 'transparent')} ${i * share}% ${(i + 1) * share}%`);
   const days = h('i', { style: `background:linear-gradient(to ${isRtl() ? 'left' : 'right'}, ${stops.join(', ')})` });
   el.replaceChildren(days);
-  el.setAttribute('aria-label', t('{passed} of {total} days of 2027 have passed', { passed: ALL.filter((k) => k <= today).length, total: ALL.length }));
+  el.setAttribute('aria-label', t('{passed} of {total} days of {year} have passed', { year: YEAR, passed: ALL.filter((k) => k <= today).length, total: ALL.length }));
 
   const dayAt = (x) => {
     const box = el.getBoundingClientRect();

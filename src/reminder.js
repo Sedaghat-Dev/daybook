@@ -15,6 +15,16 @@ const LINES = [
   'how did the day feel?',
   'set the day down gently',
   'anything you’d like to remember?',
+  'what was the best part?',
+  'even one word counts',
+  'something small made today yours',
+  'before the lights go out',
+  'what would you like to leave here?',
+  'today happened once. keep a little',
+  'who was in your day?',
+  'slow down for a line',
+  'what color was today?',
+  'your page kept your place',
 ];
 
 // Only the words, with room around them, and the year's five colors as small dots beneath.

@@ -8,6 +8,9 @@ use windows::Win32::Storage::EnhancedStorage::{
 use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
 use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::core::PCWSTR;
+use windows::Security::Credentials::UI::{UserConsentVerificationResult, UserConsentVerifier, UserConsentVerifierAvailability};
+use windows::Win32::System::WinRT::IUserConsentVerifierInterop;
+use windows_future::IAsyncOperation;
 use windows::Data::Xml::Dom::XmlDocument;
 use windows::Win32::Media::Audio::{PlaySoundW, SND_MEMORY, SND_NODEFAULT, SND_SYNC};
 use windows::UI::Notifications::{NotificationSetting, ToastNotification, ToastNotificationManager, ToastNotifier};
@@ -62,6 +65,23 @@ pub fn ignore_menu_key(window: usize) {
 pub fn today() -> String {
     let now = unsafe { GetLocalTime() };
     format!("{:04}-{:02}-{:02}", now.wYear, now.wMonth, now.wDay)
+}
+
+// Windows Hello: the PIN, face or finger the PC is already signed in with.
+pub fn hello_available() -> bool {
+    UserConsentVerifier::CheckAvailabilityAsync()
+        .and_then(|asked| asked.get())
+        .map_or(false, |answer| answer == UserConsentVerifierAvailability::Available)
+}
+
+pub fn hello(window: usize, why: &str) -> bool {
+    let ask = || -> windows::core::Result<bool> {
+        let desktop = windows::core::factory::<UserConsentVerifier, IUserConsentVerifierInterop>()?;
+        let asked: IAsyncOperation<UserConsentVerificationResult> =
+            unsafe { desktop.RequestVerificationForWindowAsync(HWND(window as _), &HSTRING::from(why))? };
+        Ok(asked.get()? == UserConsentVerificationResult::Verified)
+    };
+    ask().unwrap_or(false)
 }
 
 pub fn needs_webview() {

@@ -22,6 +22,8 @@
     ready: () => invoke('ready'),
     reminder: (reminder) => invoke('reminder', { reminder }),
     reminderAllowed: () => invoke('reminder_allowed'),
+    lockAvailable: () => invoke('lock_available'),
+    unlock: (why) => invoke('unlock', { why }),
     syncEnabled: (on) => invoke('sync_enabled', { on }),
     syncInfo: () => invoke('sync_info'),
     syncRequest: () => invoke('sync_request'),

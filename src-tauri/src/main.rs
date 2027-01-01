@@ -8,8 +8,8 @@ mod windows_bits;
 
 use serde_json::{json, Value};
 use std::fs;
-use std::path::PathBuf;
-use std::sync::Mutex;
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::window::Color;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window};
@@ -25,6 +25,8 @@ struct State {
     server: Mutex<Option<sync::Server>>,
     shortcut_theme: Mutex<String>,
     reminding: Mutex<()>,
+    // a folder in Documents for a spare copy, which outlives the app and its data
+    mirror: OnceLock<PathBuf>,
 }
 
 fn read_json(dir: &PathBuf, name: &str) -> Value {
@@ -48,8 +50,8 @@ fn write_text(dir: &PathBuf, name: &str, text: &str) -> std::io::Result<()> {
 // A copy a day is kept beside the journal, the last two weeks of them.
 const COPIES: usize = 14;
 
-fn copies(dir: &PathBuf) -> Vec<String> {
-    let mut names: Vec<String> = fs::read_dir(dir.join("backups"))
+fn copies(folder: &Path) -> Vec<String> {
+    let mut names: Vec<String> = fs::read_dir(folder)
         .into_iter()
         .flatten()
         .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
@@ -59,37 +61,50 @@ fn copies(dir: &PathBuf) -> Vec<String> {
     names
 }
 
-fn write_journal(dir: &PathBuf, text: &str) -> std::io::Result<()> {
-    write_text(dir, "journal.json", text)?;
+fn keep_copy(folder: &PathBuf, text: &str) -> std::io::Result<()> {
     // an empty journal is never worth a copy, and must not push a full one out
-    if !text.contains("\"stamps\":{}") {
-        let folder = dir.join("backups");
-        write_text(&folder, &format!("journal-{}.json", windows_bits::today()), text)?;
-        let names = copies(dir);
-        for old in &names[..names.len().saturating_sub(COPIES)] {
-            let _ = fs::remove_file(folder.join(old));
-        }
+    if text.contains("\"stamps\":{}") {
+        return Ok(());
+    }
+    write_text(folder, &format!("journal-{}.json", windows_bits::today()), text)?;
+    let names = copies(folder);
+    for old in &names[..names.len().saturating_sub(COPIES)] {
+        let _ = fs::remove_file(folder.join(old));
     }
     Ok(())
 }
 
+fn write_journal(dir: &PathBuf, mirror: Option<&PathBuf>, text: &str) -> std::io::Result<()> {
+    write_text(dir, "journal.json", text)?;
+    // Documents may be locked down; that must not stop the journal being saved
+    if let Some(folder) = mirror {
+        let _ = keep_copy(folder, text);
+    }
+    keep_copy(&dir.join("backups"), text)
+}
+
 // The journal file, or the newest good copy if it has gone missing or can't be read.
-fn read_journal(dir: &PathBuf) -> Value {
+fn read_journal(dir: &PathBuf, mirror: Option<&PathBuf>) -> Value {
     let journal = read_json(dir, "journal.json");
     if journal.is_object() {
         return journal;
     }
-    let folder = dir.join("backups");
-    copies(dir)
-        .iter()
-        .rev()
-        .find_map(|name| serde_json::from_str::<Value>(&fs::read_to_string(folder.join(name)).ok()?).ok())
+    // the copies beside it first, then the ones in Documents
+    [Some(dir.join("backups")), mirror.cloned()]
+        .into_iter()
+        .flatten()
+        .find_map(|folder| {
+            copies(&folder)
+                .iter()
+                .rev()
+                .find_map(|name| serde_json::from_str::<Value>(&fs::read_to_string(folder.join(name)).ok()?).ok())
+        })
         .unwrap_or(Value::Null)
 }
 
 fn journal(state: &State) -> Value {
     let _held = state.files.lock().unwrap();
-    read_journal(&state.dir)
+    read_journal(&state.dir, state.mirror.get())
 }
 
 fn known(theme: &str) -> &'static str {
@@ -225,12 +240,12 @@ fn apply_sync(app: &AppHandle) {
             let merged = {
                 // no pause between reading and writing, so a save from the window can't slip in
                 let _held = state.files.lock().unwrap();
-                let mut mine = read_journal(&state.dir);
+                let mut mine = read_journal(&state.dir, state.mirror.get());
                 if !mine.is_object() {
                     mine = json!({});
                 }
                 let merged = sync::exchange_with(&mut mine, theirs);
-                write_journal(&state.dir, &mine.to_string()).ok()?;
+                write_journal(&state.dir, state.mirror.get(), &mine.to_string()).ok()?;
                 merged
             };
             let _ = app.emit("synced", merged.clone());
@@ -263,7 +278,7 @@ fn save(state: tauri::State<State>, json: String, seq: u64) {
         return;
     }
     *last = seq;
-    if let Err(error) = write_journal(&state.dir, &json) {
+    if let Err(error) = write_journal(&state.dir, state.mirror.get(), &json) {
         eprintln!("not saved: {error}");
     }
 }
@@ -308,6 +323,25 @@ fn reminder(app: AppHandle, reminder: Value) {
 #[tauri::command]
 fn reminder_allowed() -> bool {
     windows_bits::toasts_on()
+}
+
+// off the window's thread: these wait for the person
+#[tauri::command(async)]
+fn lock_available(state: tauri::State<State>) -> bool {
+    state.testing || windows_bits::hello_available()
+}
+
+#[tauri::command(async)]
+fn unlock(app: AppHandle, why: String) -> bool {
+    if app.state::<State>().testing {
+        return std::env::var("DAYBOOK_UNLOCK").map_or(true, |answer| answer != "no");
+    }
+    // with Windows Hello gone there is nothing left to ask, and the journal must not be shut for good
+    if !windows_bits::hello_available() {
+        return true;
+    }
+    let Some(handle) = app.get_webview_window("main").and_then(|w| w.hwnd().ok()) else { return false };
+    windows_bits::hello(handle.0 as usize, &why)
 }
 
 #[tauri::command]
@@ -377,6 +411,7 @@ fn main() {
         server: Mutex::new(None),
         shortcut_theme: Mutex::new(String::new()),
         reminding: Mutex::new(()),
+        mirror: OnceLock::new(),
     };
 
     let mut builder = tauri::Builder::default();
@@ -396,11 +431,19 @@ fn main() {
                 .unwrap()
         })
         .invoke_handler(tauri::generate_handler![
-            save, theme, window_action, ready, sync_enabled, sync_info, sync_request, reminder, reminder_allowed
+            save, theme, window_action, ready, sync_enabled, sync_info, sync_request, reminder, reminder_allowed, lock_available, unlock
         ])
         .setup(|app| {
             let app = app.handle();
             let state = app.state::<State>();
+            let documents = if state.testing { Some(state.dir.join("documents")) } else { app.path().document_dir().ok() };
+            if let Some(documents) = documents {
+                let folder = state.mirror.get_or_init(|| documents.join("Daybook"));
+                // a spare copy from the start, not only after the next thing written
+                if let Ok(text) = fs::read_to_string(state.dir.join("journal.json")) {
+                    let _ = keep_copy(folder, &text);
+                }
+            }
             // the window first, so nothing else holds up seeing it
             open_window(app);
             apply_shortcut(&state, saved_theme(&state));
@@ -409,4 +452,52 @@ fn main() {
         })
         .run(tauri::generate_context!())
         .expect("daybook could not start");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn folders(name: &str) -> (PathBuf, PathBuf) {
+        let root = std::env::temp_dir().join(format!("daybook-test-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        (root.join("data"), root.join("documents"))
+    }
+
+    const WRITTEN: &str = r#"{"journal":[{"id":"a","text":"river"}],"stamps":{"journal/a":5}}"#;
+
+    #[test]
+    fn a_broken_journal_comes_back_from_its_copy() {
+        let (dir, mirror) = folders("broken");
+        write_journal(&dir, Some(&mirror), WRITTEN).unwrap();
+        fs::write(dir.join("journal.json"), "{ half a fi").unwrap();
+        assert_eq!(read_journal(&dir, Some(&mirror))["journal"][0]["text"], "river");
+    }
+
+    #[test]
+    fn a_deleted_data_folder_comes_back_from_documents() {
+        let (dir, mirror) = folders("gone");
+        write_journal(&dir, Some(&mirror), WRITTEN).unwrap();
+        fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(read_journal(&dir, Some(&mirror))["journal"][0]["text"], "river");
+    }
+
+    #[test]
+    fn an_empty_journal_never_replaces_a_copy() {
+        let (dir, mirror) = folders("empty");
+        write_journal(&dir, Some(&mirror), WRITTEN).unwrap();
+        write_journal(&dir, Some(&mirror), r#"{"stamps":{}}"#).unwrap();
+        fs::remove_file(dir.join("journal.json")).unwrap();
+        assert_eq!(read_journal(&dir, Some(&mirror))["journal"][0]["text"], "river");
+    }
+
+    #[test]
+    fn only_two_weeks_of_copies_are_kept() {
+        let (dir, mirror) = folders("many");
+        for day in 1..=20 {
+            write_text(&mirror, &format!("journal-2027-01-{day:02}.json"), WRITTEN).unwrap();
+        }
+        write_journal(&dir, Some(&mirror), WRITTEN).unwrap();
+        assert_eq!(copies(&mirror).len(), COPIES);
+    }
 }

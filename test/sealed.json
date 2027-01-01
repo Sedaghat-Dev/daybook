@@ -1,0 +1,15 @@
+{
+  "code": "ABCD-EFGH",
+  "sealed": "2x0t7j/dnhBOue090pnkqlsm1dNrwpCiFr7ipsYC0bFZDp8IKmtHzyzkMoDtQtOIUCg4KuhOYdCmMeRHctalpIkTs4rvRRjbm51snKypXfLDHOR6Q7clZ+3C39HaimR/CmpY+2nX",
+  "value": {
+    "journal": [
+      {
+        "id": "a",
+        "text": "سلام, river"
+      }
+    ],
+    "stamps": {
+      "journal/a": 5
+    }
+  }
+}

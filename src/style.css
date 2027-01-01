@@ -388,7 +388,7 @@ input:not(:placeholder-shown), textarea:not(:placeholder-shown), .card p, .card 
 :root[data-redraw] * { transition: none !important; }
 .view.settings { scrollbar-width: none; }
 .view.settings .block { padding-bottom: 2px; }
-.view.settings > .notice { padding-top: 6px; }
+.view.settings > .notice { padding-top: 4px; }
 .notice svg { width: 13px; height: 13px; margin-inline-end: 6px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
 /* one column on the phone: titles in full ink, what explains them smaller and fainter */
@@ -404,6 +404,17 @@ input:not(:placeholder-shown), textarea:not(:placeholder-shown), .card p, .card 
   .fold i { width: 8px; height: 8px; margin-inline-end: 8px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s; }
   .fold[aria-expanded="true"] i { transform: translateY(3px) rotate(225deg); }
 }
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.years { display: inline-flex; align-items: center; gap: 4px; font-family: var(--head); color: var(--muted); }
+.years button:disabled { opacity: .25; }
+#head header .years { margin-inline-start: auto; font-size: .95em; }
+.lockscreen { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: var(--bg); color: var(--text); flex-direction: column; align-items: center; justify-content: center; gap: 28px; }
+.lockscreen[open] { display: flex; }
+.lockscreen > * { align-self: center; }
+.lockscreen::backdrop { background: var(--bg); }
+.lockscreen .logo { width: 72px; height: 72px; }
+.lockscreen .logo svg { width: 100%; height: 100%; }
 .chip.when { margin-inline-start: auto; font-variant-numeric: lining-nums tabular-nums; }
 .solo .timefield { pointer-events: none; }
 .solo .timefield[aria-expanded="true"] { border-color: var(--line); box-shadow: none; }

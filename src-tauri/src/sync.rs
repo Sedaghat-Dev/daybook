@@ -164,3 +164,19 @@ pub fn exchange_with(mine: &mut Value, mut theirs: Value) -> Value {
     merge(mine, &mut theirs);
     content(mine)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use base64::Engine;
+
+    #[test]
+    fn opens_what_the_phone_seals() {
+        let fixture: Value = serde_json::from_str(include_str!("../../test/sealed.json")).unwrap();
+        let bytes = base64::engine::general_purpose::STANDARD.decode(fixture["sealed"].as_str().unwrap()).unwrap();
+        let key = cipher(fixture["code"].as_str().unwrap());
+        assert_eq!(unseal(&bytes, &key), Some(fixture["value"].clone()));
+        assert_eq!(unseal(&seal(&fixture["value"], &key).unwrap(), &key), Some(fixture["value"].clone()));
+        assert_eq!(unseal(&bytes, &cipher("ZZZZ-ZZZZ")), None);
+    }
+}

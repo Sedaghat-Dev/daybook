@@ -1,6 +1,14 @@
 package app.tessera.journal;
 
 import android.Manifest;
+import android.app.Activity;
+import android.app.KeyguardManager;
+import android.content.Intent;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
+import android.os.CancellationSignal;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.annotation.ActivityCallback;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -84,6 +92,63 @@ public class ShellPlugin extends Plugin {
         } catch (IOException error) {
             call.reject("not read", error);
         }
+    }
+
+    private void answer(PluginCall call, boolean ok) {
+        JSObject out = new JSObject();
+        out.put("ok", ok);
+        call.resolve(out);
+    }
+
+    @PluginMethod
+    public void lockAvailable(PluginCall call) {
+        answer(call, getContext().getSystemService(KeyguardManager.class).isDeviceSecure());
+    }
+
+    // the phone's own fingerprint, face or screen lock; the app keeps no password
+    @PluginMethod
+    public void unlock(PluginCall call) {
+        KeyguardManager guard = getContext().getSystemService(KeyguardManager.class);
+        // with no screen lock left there is nothing to ask, and the journal must not be shut for good
+        if (!guard.isDeviceSecure()) {
+            answer(call, true);
+            return;
+        }
+        String title = call.getString("title", "Daybook");
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            startActivityForResult(call, guard.createConfirmDeviceCredentialIntent(title, null), "unlocked");
+            return;
+        }
+        getActivity().runOnUiThread(() -> new BiometricPrompt.Builder(getActivity())
+            .setTitle(title)
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+            .build()
+            .authenticate(new CancellationSignal(), getActivity().getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+                @Override
+                public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                    answer(call, true);
+                }
+
+                @Override
+                public void onAuthenticationError(int code, CharSequence message) {
+                    answer(call, false);
+                }
+            }));
+    }
+
+    @ActivityCallback
+    private void unlocked(PluginCall call, ActivityResult result) {
+        if (call != null) answer(call, result.getResultCode() == Activity.RESULT_OK);
+    }
+
+    // a locked journal shows nothing in the list of recent apps either
+    @PluginMethod
+    public void privacy(PluginCall call) {
+        boolean on = call.getBoolean("on", false);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getActivity().runOnUiThread(() -> getActivity().setRecentsScreenshotEnabled(!on));
+        }
+        call.resolve();
     }
 
     @PluginMethod
