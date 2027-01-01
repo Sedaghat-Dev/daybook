@@ -26,6 +26,34 @@
   color-scheme: dark;
 }
 
+/* fired clay: warm, with days like little bowls */
+[data-theme="clay"] {
+  --bg: #e3cdc0; --card: #f7ebe3; --text: #46312a; --muted: #765c52; --line: #e4d1c6; --empty: #ecdcd2;
+  --c0: #a55647; --c1: #a55647; --c2: #b46852; --c3: #c27a5c; --c4: #cc936a; --c5: #d5ab77;
+  --c6: #beaa7d; --c7: #a6a982; --c8: #93a089; --c9: #7f9690; --c10: #7f9690;
+  --r: 16px; --r2: 28px; --body: 'Fraunces', 'Vazirmatn', serif; --head: 'Fraunces', 'Vazirmatn', serif; --size: 15px; --tile: 3px 3px 50% 50%;
+  --enter: settle .6s cubic-bezier(.3,1.25,.5,1);
+  color-scheme: light;
+}
+/* river stone: cool, with days like flat pebbles */
+[data-theme="slate"] {
+  --bg: #ccd3d6; --card: #edf0ef; --text: #2f373b; --muted: #58646a; --line: #d3d9da; --empty: #dfe3e3;
+  --c0: #9f5f58; --c1: #9f5f58; --c2: #ae7161; --c3: #bd8269; --c4: #c49976; --c5: #cbb083;
+  --c6: #b2ac88; --c7: #99a78d; --c8: #859b93; --c9: #718f98; --c10: #718f98;
+  --r: 9px; --r2: 16px; --body: 'Jost', 'Vazirmatn', sans-serif; --head: 'Jost', 'Vazirmatn', sans-serif; --size: 16px; --tile: 999px;
+  --enter: slide .5s cubic-bezier(.2,.8,.3,1);
+  color-scheme: light;
+}
+/* dark walnut: warm wood, with days cut like leaves */
+[data-theme="walnut"] {
+  --bg: #241b16; --card: #30251e; --text: #e4d6c3; --muted: #b39f8a; --line: #48392e; --empty: #3c2f26;
+  --c0: #9a5040; --c1: #9a5040; --c2: #a76248; --c3: #b4744f; --c4: #b98659; --c5: #bd9863;
+  --c6: #a49566; --c7: #8b9169; --c8: #798971; --c9: #678079; --c10: #678079;
+  --r: 12px; --r2: 20px; --body: 'Newsreader', 'Vazirmatn', serif; --head: 'Newsreader', 'Vazirmatn', serif; --size: 16px; --tile: 50% 2px 50% 2px;
+  --enter: unfold .7s cubic-bezier(.3,.7,.3,1);
+  color-scheme: dark;
+}
+
 /* no blue flash over what a finger touches */
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 :root, [data-theme] { --hover: color-mix(in srgb, var(--text) 8%, transparent); --selected: color-mix(in srgb, var(--text) 14%, transparent); }
@@ -55,8 +83,6 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 8px 12px; }
 #progress { position: relative; flex: 1; height: 22px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
 #progress::before, #progress i { content: ''; position: absolute; inset-inline: 0; height: 10px; border-radius: 5px; }
 #progress::before { background: var(--card); }
-/* today: a dot just under its sliver, so the day's color stays in sight */
-#progress b { position: absolute; bottom: 0; width: 4px; height: 4px; margin-inline-start: -2px; border-radius: 50%; background: var(--text); }
 .tip.brief { min-width: 0; white-space: nowrap; }
 .tip.brief .tipdate { border: 0; margin: 0; padding: 0; }
 
@@ -161,6 +187,11 @@ textarea { resize: none; }
 .swatches button[aria-pressed="true"] { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--text); }
 .preview i { height: 14px; }
 
+/* slate's days are flat stones: wide and low */
+[data-theme="slate"] { font-weight: 300; }
+[data-theme="slate"] .yeargrid .cell { margin-block: 19%; }
+[data-theme="slate"] .swatches > * { height: 13px; align-self: center; }
+
 .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .theme { padding: 12px 8px; background: var(--bg); color: var(--text); border: 1px solid var(--line);
   border-radius: var(--r2); font-family: var(--head); display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -180,6 +211,9 @@ textarea { resize: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(30px) scale(.96); } }
 @keyframes pop { from { opacity: 0; transform: scale(.82); } }
 @keyframes shutter { 0% { clip-path: inset(49% 49% 49% 49%); } 50% { clip-path: inset(49% 0 49% 0); } 100% { clip-path: inset(0 0 0 0); } }
+@keyframes settle { from { opacity: 0; transform: translateY(-22px); } }
+@keyframes slide { from { opacity: 0; transform: translateX(34px); } }
+@keyframes unfold { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes leave { to { opacity: 0; transform: translateY(18px) scale(.96); } }
 @keyframes lift { from { opacity: 0; transform: translateY(20px); } }
 @keyframes fadeout { to { opacity: 0; } }
@@ -358,7 +392,7 @@ input:not(:placeholder-shown), textarea:not(:placeholder-shown), .card p, .card 
 .searchbar input::placeholder { color: var(--muted); opacity: .8; }
 .searchbar button { flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--muted); font-size: 1.2em; line-height: 1; }
 .searchbar button:hover { background: var(--hover); color: var(--text); }
-.chip.align { margin-left: auto; display: grid; place-items: center; min-height: 30px; }
+.chip.align { margin-inline-start: auto; display: grid; place-items: center; min-height: 30px; }
 
 /* the title bar's own menu */
 .winmenu { position: fixed; z-index: 40; min-width: 170px; padding: 5px; display: flex; flex-direction: column; gap: 1px;

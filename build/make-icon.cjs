@@ -1,30 +1,15 @@
-// Renders src/assets/logo.svg into one icon per theme (icon.ico, used by the .exe, is linen). Run with: npx electron build/make-icon.cjs
-const { app, BrowserWindow } = require('electron');
+// Renders src/assets/logo.svg into one icon per theme (icon.ico, used by the .exe, is linen). Run with: node build/make-icon.cjs
 const fs = require('fs');
 const path = require('path');
 const { THEMES, themed } = require('./palette.cjs');
+const { withRenderer } = require('./render.cjs');
 
 const SIZES = [16, 24, 32, 48, 64, 128, 256];
 
-app.whenReady().then(async () => {
-  const win = new BrowserWindow({ show: false });
-  await win.loadURL('about:blank');
+withRenderer(async (png) => {
   for (const theme of THEMES) {
-    const svg = Buffer.from(themed(theme)).toString('base64');
     const pngs = [];
-    for (const size of SIZES) {
-      const url = await win.webContents.executeJavaScript(`new Promise((done) => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement('canvas');
-          c.width = c.height = ${size};
-          c.getContext('2d').drawImage(img, 0, 0, ${size}, ${size});
-          done(c.toDataURL('image/png'));
-        };
-        img.src = 'data:image/svg+xml;base64,${svg}';
-      })`);
-      pngs.push(Buffer.from(url.split(',')[1], 'base64'));
-    }
+    for (const size of SIZES) pngs.push(await png(themed(theme), size));
     // an .ico is a small directory followed by the PNG files
     const head = Buffer.alloc(6 + 16 * SIZES.length);
     head.writeUInt16LE(1, 2);
@@ -44,5 +29,4 @@ app.whenReady().then(async () => {
     fs.writeFileSync(path.join(__dirname, `icon-${theme}.ico`), ico);
     if (theme === 'linen') fs.writeFileSync(path.join(__dirname, 'icon.ico'), ico);
   }
-  app.quit();
 });

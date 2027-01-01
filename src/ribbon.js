@@ -11,8 +11,7 @@ export function ribbon(el, rerender) {
   // passed days without a color show faintly; days still to come are bare
   const stops = ALL.map((k, i) => `${dayColor(k) || (k <= today ? 'var(--line)' : 'transparent')} ${i * share}% ${(i + 1) * share}%`);
   const days = h('i', { style: `background:linear-gradient(to ${isRtl() ? 'left' : 'right'}, ${stops.join(', ')})` });
-  const now = ALL.indexOf(today);
-  el.replaceChildren(days, ...now < 0 ? [] : [h('b', { style: `inset-inline-start:${(now + .5) * share}%` })]);
+  el.replaceChildren(days);
   el.setAttribute('aria-label', t('{passed} of {total} days of 2027 have passed', { passed: ALL.filter((k) => k <= today).length, total: ALL.length }));
 
   const dayAt = (x) => {

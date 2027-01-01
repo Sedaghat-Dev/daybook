@@ -3,4 +3,7 @@
     <color name="icon_linen">#ECE5D8</color>
     <color name="icon_matcha">#D5DBC4</color>
     <color name="icon_graphite">#1B1917</color>
+    <color name="icon_clay">#E3CDC0</color>
+    <color name="icon_slate">#CCD3D6</color>
+    <color name="icon_walnut">#241B16</color>
 </resources>

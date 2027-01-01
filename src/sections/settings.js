@@ -8,7 +8,7 @@ import { phone } from '../phone.js';
 import { applyReminder, remind } from '../reminder.js';
 import { timeFields } from '../timePicker.js';
 
-const THEMES = ['linen', 'matcha', 'graphite'];
+const THEMES = ['linen', 'matcha', 'graphite', 'clay', 'slate', 'walnut'];
 
 // Base sections in the saved order; ones not yet listed keep their place at the end.
 export function ordered(base) {
@@ -62,7 +62,6 @@ export function settings(view, rerender, base, own) {
   // the two languages, and for Farsi a small button that turns the layout around
   const languages = () => {
     const row = segmented([['en', 'English'], ['fa', 'فارسی']], data.lang, (lang) => set({ lang }));
-    row.dir = 'ltr';
     if (data.lang === 'fa') {
       const name = t(data.rtl ? 'align to the left' : 'align to the right');
       row.append(h('button', {
@@ -106,10 +105,11 @@ export function settings(view, rerender, base, own) {
       block('language · زبان', languages()),
       block(t('animations'), segmented([[false, t('full')], [true, t('calm')]], data.calm, (calm) => set({ calm })),
         h('p', { className: 'muted' }, t(data.calm ? 'quiet and gentle, with soft fades' : 'springy, with things flowing into place'))),
-      block(t('second device'), segmented([[false, t('off')], [true, t('on')]], data.second, (second) => set({ second })), sync),
       remind ? Object.assign(reminder(), { className: 'block reminder' }) : null),
-    block(t('sections'), h('p', { className: 'muted' }, t('untick to hide, arrows to reorder')),
-      rows(base), own.length ? [h('hr'), rows(own)] : null)),
+    h('div', { className: 'stack' },
+      block(t('second device'), segmented([[false, t('off')], [true, t('on')]], data.second, (second) => set({ second })), sync),
+      block(t('sections'), h('p', { className: 'muted' }, t('untick to hide, arrows to reorder')),
+        rows(base), own.length ? [h('hr'), rows(own)] : null))),
   h('p', { className: 'notice' }, t(isPC
     ? 'your journal is saved only in app files on this computer, not in an online database or account. if those files are deleted, everything is permanently lost, and reinstalling won’t bring it back.'
     : 'your journal is saved only in app files on this phone, not in an online database or account. if you delete the app, everything is permanently lost, and reinstalling won’t bring it back.')));

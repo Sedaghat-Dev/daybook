@@ -64,6 +64,51 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".Icon_clay"
+            android:theme="@style/SeeThrough"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_clay"
+            android:roundIcon="@mipmap/ic_launcher_clay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".Icon_slate"
+            android:theme="@style/SeeThrough"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_slate"
+            android:roundIcon="@mipmap/ic_launcher_slate">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".Icon_walnut"
+            android:theme="@style/SeeThrough"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_walnut"
+            android:roundIcon="@mipmap/ic_launcher_walnut">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <!-- shows the evening reminder, and sets it again after a restart or a clock change -->
         <receiver android:name=".Reminder" android:exported="false">
             <intent-filter>

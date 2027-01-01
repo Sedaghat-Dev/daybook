@@ -69,7 +69,7 @@ const FA = {
   'create section': 'ساختن بخش', 'your sections': 'بخش‌های تو',
 
   // settings
-  theme: 'پوسته', linen: 'کتان', matcha: 'ماچا', graphite: 'گرافیت',
+  theme: 'پوسته', linen: 'کتان', matcha: 'ماچا', graphite: 'گرافیت', clay: 'سفال', slate: 'سنگ', walnut: 'گردو',
   animations: 'انیمیشن‌ها', full: 'کامل', calm: 'آرام',
   'quiet and gentle, with soft fades': 'ملایم و بی‌صدا، با محو شدن نرم',
   'springy, with things flowing into place': 'پرجنب‌وجوش، هر چیز روان سر جایش می‌نشیند',

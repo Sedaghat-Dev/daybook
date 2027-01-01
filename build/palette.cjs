@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', 'src', file), 'utf8');
-const THEMES = ['linen', 'matcha', 'graphite'];
+const THEMES = ['linen', 'matcha', 'graphite', 'clay', 'slate', 'walnut'];
 
 function themed(theme) {
   const block = read('style.css').match(new RegExp(`\\[data-theme="${theme}"\\] \\{([^}]*)\\}`))[1];

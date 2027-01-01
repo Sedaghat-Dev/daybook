@@ -16,7 +16,7 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
-    static final String[] THEMES = { "linen", "matcha", "graphite" };
+    static final String[] THEMES = { "linen", "matcha", "graphite", "clay", "slate", "walnut" };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,15 +75,23 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void applyTheme(String theme) {
-        int color = theme.equals("graphite") ? 0xFF1B1917 : theme.equals("matcha") ? 0xFFD5DBC4 : 0xFFECE5D8;
-        int splash = theme.equals("graphite") ? R.style.Splash_Graphite : theme.equals("matcha") ? R.style.Splash_Matcha : R.style.Splash_Linen;
+        int color;
+        int splash;
+        switch (theme) {
+            case "matcha": color = 0xFFD5DBC4; splash = R.style.Splash_Matcha; break;
+            case "graphite": color = 0xFF1B1917; splash = R.style.Splash_Graphite; break;
+            case "clay": color = 0xFFE3CDC0; splash = R.style.Splash_Clay; break;
+            case "slate": color = 0xFFCCD3D6; splash = R.style.Splash_Slate; break;
+            case "walnut": color = 0xFF241B16; splash = R.style.Splash_Walnut; break;
+            default: color = 0xFFECE5D8; splash = R.style.Splash_Linen;
+        }
         getWindow().setBackgroundDrawable(new ColorDrawable(color));
         // the web view is white until the page has drawn
         getBridge().getWebView().setBackgroundColor(color);
         // the next launch starts on this theme's color
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) getSplashScreen().setSplashScreenTheme(splash);
         WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        bars.setAppearanceLightNavigationBars(!theme.equals("graphite"));
+        bars.setAppearanceLightNavigationBars(!theme.equals("graphite") && !theme.equals("walnut"));
         hideStatusBar();
     }
 
