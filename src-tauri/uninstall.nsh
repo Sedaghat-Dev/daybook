@@ -1,4 +1,4 @@
-; takes out what the app added to Windows: starting with it, and the evening reminder
+; takes out what the app added to Windows: starting with it (earlier versions), and the evening reminder
 !macro NSIS_HOOK_POSTUNINSTALL
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Daybook"
   nsExec::Exec 'schtasks /Delete /TN "Daybook reminder" /F'

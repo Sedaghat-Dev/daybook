@@ -25,7 +25,6 @@
     syncEnabled: (on) => invoke('sync_enabled', { on }),
     syncInfo: () => invoke('sync_info'),
     syncRequest: () => invoke('sync_request'),
-    syncBackground: (on) => invoke('sync_background', { on }),
     onSynced: (callback) => window.__TAURI__.event.listen('synced', (e) => callback(e.payload)),
   };
 

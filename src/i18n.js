@@ -78,7 +78,6 @@ const FA = {
   'turn on to sync with your pc': 'برای همگام‌سازی با کامپیوتر روشنش کن',
   'type these into daybook on your phone': 'این‌ها را در Daybook روی گوشی وارد کن',
   address: 'نشانی', code: 'کد', 'no wi-fi found': 'وای‌فای پیدا نشد',
-  'stay running after closing, so the phone can sync': 'بعد از بستن هم اجرا بماند تا گوشی بتواند همگام شود',
   'linked to {address}': 'وصل به {address}', 'not linked yet': 'هنوز وصل نشده',
   change: 'تغییر', 'link your pc': 'وصل کردن کامپیوتر',
   sections: 'بخش‌ها', 'untick to hide, arrows to reorder': 'برای پنهان کردن تیک را بردار؛ با فلش‌ها جابه‌جا کن',

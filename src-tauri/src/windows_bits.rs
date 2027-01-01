@@ -109,19 +109,12 @@ pub fn shortcut(link: &Path, target: &Path, icon: &Path) -> windows::core::Resul
     }
 }
 
-pub fn start_with_windows(command: Option<String>) {
+// Earlier versions could start with Windows and wait in the tray; take those entries back out.
+pub fn forget_startup() {
     let run = RegKey::predef(HKEY_CURRENT_USER).create_subkey(r"Software\Microsoft\Windows\CurrentVersion\Run");
     let Ok((run, _)) = run else { return };
-    // entries left by the earlier builds of the app
-    let _ = run.delete_value("app.tessera.journal");
-    let _ = run.delete_value("electron.app.Tessera");
-    match command {
-        Some(command) => {
-            let _ = run.set_value("Daybook", &command);
-        }
-        None => {
-            let _ = run.delete_value("Daybook");
-        }
+    for name in ["Daybook", "app.tessera.journal", "electron.app.Tessera"] {
+        let _ = run.delete_value(name);
     }
 }
 

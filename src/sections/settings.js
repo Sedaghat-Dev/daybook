@@ -50,9 +50,7 @@ export function settings(view, rerender, base, own) {
     window.shell.syncInfo().then((info) => sync.replaceChildren(
       h('p', { className: 'muted' }, t('type these into daybook on your phone')),
       h('p', { className: 'pairing' }, h('span', {}, t('address')), h('b', { dir: 'auto' }, info.addresses.join('  |  ') || t('no wi-fi found'))),
-      h('p', { className: 'pairing' }, h('span', {}, t('code')), h('b', { dir: 'ltr' }, info.code)),
-      h('p', { className: 'muted' }, t('stay running after closing, so the phone can sync')),
-      segmented([[true, t('on')], [false, t('off')]], info.background, (on) => window.shell.syncBackground(on))));
+      h('p', { className: 'pairing' }, h('span', {}, t('code')), h('b', { dir: 'ltr' }, info.code))));
   } else {
     sync.append(
       h('p', { className: 'muted' }, peer() ? t('linked to {address}', { address: peer().address }) : t('not linked yet')),

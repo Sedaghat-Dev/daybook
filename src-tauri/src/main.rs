@@ -11,11 +11,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
-use tauri::image::Image;
-use tauri::menu::{Menu, MenuItem};
-use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::window::Color;
-use tauri::{AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window};
+use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window};
 
 struct State {
     dir: PathBuf,
@@ -24,7 +21,7 @@ struct State {
     // held while the journal file is read or written, by the window or by a sync
     files: Mutex<()>,
     last_save: Mutex<u64>,
-    settings: Mutex<Value>, // { code, enabled, background }
+    settings: Mutex<Value>, // { code, enabled }
     server: Mutex<Option<sync::Server>>,
     shortcut_theme: Mutex<String>,
     reminding: Mutex<()>,
@@ -205,53 +202,10 @@ fn open_window(app: &AppHandle) {
     });
 }
 
-// from a tray click or a second start, where building a window in place can hang
+// from a second start, where building a window in place can hang
 fn open_later(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || open_window(&app));
-}
-
-fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
-    let farsi = journal(&app.state::<State>())["lang"] == "fa";
-    let open = MenuItem::with_id(app, "open", if farsi { "باز کردن Daybook" } else { "open daybook" }, true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", if farsi { "خروج" } else { "quit" }, true, None::<&str>)?;
-    Menu::with_items(app, &[&open, &quit])
-}
-
-fn resident(state: &State) -> bool {
-    let settings = state.settings.lock().unwrap();
-    settings["enabled"] == true && settings["background"] == true
-}
-
-// Running in the background: a tray icon, and a quiet start when Windows starts.
-fn apply_background(app: &AppHandle) {
-    let state = app.state::<State>();
-    let stays = resident(&state);
-    if stays && app.tray_by_id("tray").is_none() {
-        let (Ok(menu), Ok(icon)) = (tray_menu(app), Image::from_bytes(icon_bytes(saved_theme(&state)))) else { return };
-        let _ = TrayIconBuilder::with_id("tray")
-            .icon(icon)
-            .tooltip("daybook")
-            .menu(&menu)
-            .show_menu_on_left_click(false)
-            .on_menu_event(|app, event| match event.id.as_ref() {
-                "open" => open_later(app),
-                "quit" => app.exit(0),
-                _ => {}
-            })
-            .on_tray_icon_event(|tray, event| {
-                if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
-                    open_later(tray.app_handle());
-                }
-            })
-            .build(app);
-    } else if !stays {
-        let _ = app.remove_tray_by_id("tray");
-    }
-    if !state.testing {
-        let command = std::env::current_exe().ok().map(|exe| format!("\"{}\" --hidden", exe.display()));
-        windows_bits::start_with_windows(command.filter(|_| stays));
-    }
 }
 
 // the network is only listened to while a second device is turned on
@@ -297,7 +251,6 @@ fn change_settings(app: &AppHandle, key: &str, on: bool) {
         settings[key] = json!(on);
         let _ = write_text(&state.dir, "sync.json", &settings.to_string());
     }
-    apply_background(app);
     apply_sync(app);
 }
 
@@ -321,10 +274,6 @@ fn theme(app: AppHandle, name: String) {
     let theme = known(&name);
     if let Some(window) = app.get_webview_window("main") {
         dress(&window, &state, theme);
-    }
-    if let Some(tray) = app.tray_by_id("tray") {
-        let _ = tray.set_icon(Image::from_bytes(icon_bytes(theme)).ok());
-        let _ = tray.set_menu(tray_menu(&app).ok());
     }
     apply_shortcut(&state, theme);
 }
@@ -367,17 +316,11 @@ fn sync_enabled(app: AppHandle, on: bool) {
 }
 
 #[tauri::command]
-fn sync_background(app: AppHandle, on: bool) {
-    change_settings(&app, "background", on);
-}
-
-#[tauri::command]
 fn sync_info(state: tauri::State<State>) -> Value {
     let settings = state.settings.lock().unwrap();
     let listening = state.server.lock().unwrap().is_some();
     json!({
         "code": settings["code"],
-        "background": settings["background"],
         "addresses": if listening { sync::addresses() } else { Vec::new() },
     })
 }
@@ -407,9 +350,16 @@ fn main() {
         remind::show(&dir);
         return;
     }
+    if testing.is_none() {
+        windows_bits::forget_startup();
+    }
+    // how an earlier version was started along with Windows: nothing waits in the background now
+    if std::env::args().any(|a| a == "--hidden") {
+        return;
+    }
     let mut settings = read_json(&dir, "sync.json");
     if !settings.is_object() {
-        settings = json!({ "code": pairing_code(), "background": true });
+        settings = json!({ "code": pairing_code() });
         let _ = write_text(&dir, "sync.json", &settings.to_string());
     }
     // the old app ran on any Windows 10 PC; say what is missing instead of failing silently
@@ -446,32 +396,17 @@ fn main() {
                 .unwrap()
         })
         .invoke_handler(tauri::generate_handler![
-            save, theme, window_action, ready, sync_enabled, sync_background, sync_info, sync_request, reminder, reminder_allowed
+            save, theme, window_action, ready, sync_enabled, sync_info, sync_request, reminder, reminder_allowed
         ])
         .setup(|app| {
             let app = app.handle();
             let state = app.state::<State>();
-            let hidden = std::env::args().any(|a| a == "--hidden");
             // the window first, so nothing else holds up seeing it
-            if !hidden {
-                open_window(app);
-            }
-            apply_background(app);
+            open_window(app);
             apply_shortcut(&state, saved_theme(&state));
             apply_sync(app);
-            if hidden && state.settings.lock().unwrap()["enabled"] != true {
-                app.exit(0);
-            }
             Ok(())
         })
-        .build(tauri::generate_context!())
-        .expect("daybook could not start")
-        .run(|app, event| {
-            // with background sync on, closing the window leaves the app in the tray
-            if let RunEvent::ExitRequested { code: None, api, .. } = event {
-                if resident(&app.state::<State>()) {
-                    api.prevent_exit();
-                }
-            }
-        });
+        .run(tauri::generate_context!())
+        .expect("daybook could not start");
 }

@@ -7,7 +7,7 @@ edition = "2021"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = ["tray-icon", "image-ico"] }
+tauri = { version = "2", features = [] }
 tauri-plugin-single-instance = "2"
 serde_json = { version = "1", features = ["preserve_order"] }
 aes-gcm = "0.10"
