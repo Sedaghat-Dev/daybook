@@ -10,6 +10,16 @@ import { pretty, timeFields } from '../timePicker.js';
 
 const THEMES = ['linen', 'matcha', 'graphite', 'clay', 'slate', 'walnut'];
 
+// What Windows last said, so a redraw is complete at once instead of filling in a moment later.
+let linked = null;
+let muted = false;
+const askLink = () => window.shell.syncInfo().then((info) => {
+  const news = JSON.stringify(info) !== JSON.stringify(linked);
+  linked = info;
+  return news;
+});
+if (isPC && data.second) askLink();
+
 // Base sections in the saved order; ones not yet listed keep their place at the end.
 export function ordered(base) {
   const at = (id) => { const i = data.order.indexOf(id); return i < 0 ? base.length : i; };
@@ -17,7 +27,15 @@ export function ordered(base) {
 }
 
 export function settings(view, rerender, base, own) {
-  const set = (patch) => { Object.assign(data, patch); save(); rerender(); };
+  const set = (patch) => {
+    Object.assign(data, patch);
+    save();
+    // the button under the pointer is a new one after the redraw; it must not grow into its hover again
+    const root = document.documentElement;
+    root.setAttribute('data-redraw', '');
+    rerender();
+    setTimeout(() => root.removeAttribute('data-redraw'), 200);
+  };
 
   const move = (list, i, step) => {
     const ids = list.map(([id]) => id);
@@ -47,10 +65,12 @@ export function settings(view, rerender, base, own) {
   if (!data.second) {
     sync.append(h('p', { className: 'muted' }, t(isPC ? 'turn on to sync with your phone' : 'turn on to sync with your pc')));
   } else if (isPC) {
-    window.shell.syncInfo().then((info) => sync.replaceChildren(
+    const show = (info) => sync.replaceChildren(
       h('p', { className: 'muted' }, t('type these into daybook on your phone')),
       h('p', { className: 'pairing' }, h('span', {}, t('address')), h('b', { dir: 'auto' }, info.addresses.join('  |  ') || t('no wi-fi found'))),
-      h('p', { className: 'pairing' }, h('span', {}, t('code')), h('b', { dir: 'ltr' }, info.code))));
+      h('p', { className: 'pairing' }, h('span', {}, t('code')), h('b', { dir: 'ltr' }, info.code)));
+    if (linked) show(linked);
+    askLink().then((news) => { if (news) show(linked); });
   } else {
     sync.append(
       h('p', { className: 'muted' }, peer() ? t('linked to {address}', { address: peer().address }) : t('not linked yet')),
@@ -83,8 +103,8 @@ export function settings(view, rerender, base, own) {
   };
 
   const reminder = () => {
-    const denied = h('p', { className: 'muted', hidden: true }, t(phone ? 'allow notifications for daybook in your phone’s settings' : 'notifications are turned off in windows settings, so this can’t show'));
-    if (!phone && data.reminder) window.shell.reminderAllowed?.().then((allowed) => { denied.hidden = allowed; });
+    const denied = h('p', { className: 'muted', hidden: !(!phone && data.reminder && muted) }, t(phone ? 'allow notifications for daybook in your phone’s settings' : 'notifications are turned off in windows settings, so this can’t show'));
+    if (!phone && data.reminder) window.shell.reminderAllowed?.().then((allowed) => { muted = !allowed; denied.hidden = allowed; });
     const choice = segmented([[false, t('off')], [true, t('on')]], data.reminder, async (on) => {
       // Android asks first; Windows has its own switch in its settings
       if (on && phone && !(await phone.allowNotifications()).granted) {

@@ -73,6 +73,7 @@ const labelled = ['#labdot', '#setdot', '#syncdot', '[data-do="minimize"]', '[da
   .map((s) => [document.querySelector(s), document.querySelector(s).ariaLabel]);
 
 let drawn = null;
+let dressed = null;
 function render() {
   hideTip();
   const before = drawn && glance(main);
@@ -81,8 +82,12 @@ function render() {
   document.documentElement.lang = data.lang;
   document.documentElement.dir = isRtl() ? 'rtl' : 'ltr';
   for (const [el, name] of labelled) el.ariaLabel = t(name);
-  window.shell?.theme(data.theme);
-  phone?.setTheme({ name: data.theme });
+  // the window, its icons and the phone's bars only need telling when the theme is another one
+  if (data.theme !== dressed) {
+    dressed = data.theme;
+    window.shell?.theme(data.theme);
+    phone?.setTheme({ name: data.theme });
+  }
   applyReminder();
   window.shell?.syncEnabled(data.second);
   syncDot.hidden = !data.second;

@@ -385,6 +385,7 @@ input:not(:placeholder-shown), textarea:not(:placeholder-shown), .card p, .card 
 .view [hidden] { display: none; }
 
 /* settings fits the window, so it shows no scroll bar; a small window can still be wheeled */
+:root[data-redraw] * { transition: none !important; }
 .view.settings { scrollbar-width: none; }
 .view.settings .block { padding-bottom: 2px; }
 .view.settings > .notice { padding-top: 6px; }
