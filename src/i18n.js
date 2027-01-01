@@ -45,6 +45,8 @@ const FA = {
   date: 'تاریخ', text: 'متن',
   'on the shelf': 'توی قفسه',
   book: 'کتاب', film: 'فیلم', game: 'بازی', books: 'کتاب‌ها', films: 'فیلم‌ها', games: 'بازی‌ها',
+  series: 'سریال', album: 'آلبوم', albums: 'آلبوم‌ها', podcast: 'پادکست', podcasts: 'پادکست‌ها',
+  custom: 'دلخواه', 'name the category': 'نام دسته',
   title: 'عنوان', verdict: 'نظر من',
   'nothing on the shelf yet': 'قفسه هنوز خالی است',
 
